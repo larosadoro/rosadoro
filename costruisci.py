@@ -267,7 +267,7 @@ SERVIZIO = [
     # il titolo: da novembre all’Epifania «Regali solidali di Natale» (Dacia, 14.11), il resto dell’anno «Regali solidali»; la voce resta
     dict(cartella="dona/regali-solidali", voce="Regali solidali", titolo="Regali solidali di Natale" if NATALE else "Regali solidali", occhiello="Donazioni", hero="avorio", dove=""),
     dict(cartella="dona/bomboniere-solidali", voce="Bomboniere solidali", titolo="Bomboniere solidali", occhiello="Donazioni", hero="avorio", dove=""),
-    dict(cartella="partnership", voce="Partnership e siti amici", titolo="Partnership e siti amici", occhiello="La Fondazione", hero="avorio", dove="secondario"),
+    dict(cartella="partnership", voce="Partnership", titolo="Partnership", occhiello="La Fondazione", hero="avorio", dove="secondario"),
     dict(cartella="documenti", voce="Documenti", titolo="Documenti", occhiello="La Fondazione", hero="avorio", dove="secondario"),
     dict(cartella="contatti", voce="Contatti", titolo="Contatti", occhiello="La Fondazione", hero="avorio", dove="secondario"),
     dict(cartella="privacy", voce="Privacy", titolo="Informativa sulla privacy", occhiello="Note legali", hero="avorio", dove="footer"),
