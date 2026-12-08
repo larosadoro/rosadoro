@@ -980,7 +980,7 @@ TESTI["aziende-e-istituzioni/aziende"] = dict(
 <ul class="stelle">
 <li><strong>Indicazioni reciproche.</strong> Noi possiamo indicare la tua azienda alle persone e alle famiglie che si rivolgono a noi, quando hanno bisogno di ciò che fai. Tu puoi far conoscere la Fondazione ai tuoi clienti, ai dipendenti, al territorio.</li>
 <li><strong>La Fondazione come beneficiaria e come partner nel sociale.</strong> Puoi sceglierla come destinataria delle tue donazioni e costruire con lei i progetti sociali della tua azienda.</li>
-<li><strong>Il nome dell’azienda nel sito.</strong> Le aziende partner che lo desiderano compaiono nella pagina <a class="link" href="{→partnership}">Partnership e siti amici</a>.</li>
+<li><strong>Il nome dell’azienda nel sito.</strong> Le aziende partner che lo desiderano compaiono nella pagina <a class="link" href="{→partnership}">Partnership</a>.</li>
 </ul>
 <p>Un principio comune: nessuno paga nessuno per un’indicazione. Chi si rivolge a noi riceve, quando possibile, più di un nome e sceglie liberamente.</p>
 <p>Le aziende partner le scegliamo con cura, tra chi condivide i valori della Fondazione.</p>
@@ -1172,7 +1172,7 @@ TESTI["professionisti"] = dict(
 <li><strong>Indirizzamento reciproco.</strong> Quando qualcuno ci chiede un notaio, un avvocato, un commercialista, gli indichiamo gli studi della rete. Quando un tuo cliente vuole che una parte di ciò che ha venga volta al bene comune, o ha bisogno di un accompagnamento nel lutto, nel fine vita o per un familiare fragile, puoi indicargli la Fondazione.</li>
 <li><strong>La Fondazione come beneficiaria.</strong> In un testamento, in una donazione, in una polizza vita, quando il cliente cerca una destinazione solidale, puoi proporre la Fondazione: <strong>Fondazione La Rosa d’Oro ETS</strong>, codice fiscale <strong>14629350969</strong>, via Bianca di Savoia 17, 20122 Milano.</li>
 <li><strong>Un partner nel sociale.</strong> Lo studio può sostenere un progetto, aprire un fondo di scopo con il proprio nome, o organizzare con noi incontri per clienti e colleghi sui lasciti solidali, sul Dopo di Noi, sulle disposizioni anticipate di trattamento.</li>
-<li><strong>Il nome dello studio nel sito.</strong> Gli studi partner che lo desiderano compaiono nella pagina <a class="link" href="{→partnership}">Partnership e siti amici</a>.</li>
+<li><strong>Il nome dello studio nel sito.</strong> Gli studi partner che lo desiderano compaiono nella pagina <a class="link" href="{→partnership}">Partnership</a>.</li>
 </ul>
 <p>Un principio comune: nessuno paga nessuno per un’indicazione, né in denaro né in prestazioni. Chi si rivolge a noi riceve, quando possibile, più di un nome e sceglie liberamente; lo stesso vale per i tuoi clienti. È ciò che chiedono i codici deontologici delle professioni, ed è ciò che chiediamo anche noi.</p>
 <h3>Con Lux, la formazione sul digitale</h3>
@@ -1578,15 +1578,23 @@ TESTI["partnership"] = dict(
 <p>La Fondazione La Rosa d’Oro non fa tutto da sola, e non vuole farlo. Molto di ciò che lo statuto le chiede passa per persone e realtà che lo sanno fare meglio di noi: studi professionali, aziende, istituzioni, associazioni, chi lavora nella cura, nel sociale e nella terra.</p>
 <p>Con loro cerchiamo un rapporto che vada nei due sensi. Ci indichiamo a vicenda le persone che possono trovare aiuto dall’altra parte, lavoriamo insieme ai progetti, e chi crede nel nostro lavoro può indicare la Fondazione come destinataria di una donazione o di un lascito.</p>
 <h3>Una realtà collegata: Orizzonti Celesti</h3>
-<p>L’Associazione Orizzonti Celesti è un ente distinto dalla Fondazione, con sede in Svizzera, che opera sul versante elvetico. Chi dona dalla Svizzera e vuole dedurre la donazione dalle imposte dona a Orizzonti Celesti.</p>
+<p>L’Associazione Orizzonti Celesti è un ente distinto dalla Fondazione, con sede in Svizzera, che opera sul versante elvetico.</p>
 <h3>La rete che stiamo costruendo</h3>
-<p>La Fondazione è nata nel 2026 e la sua rete è agli inizi: stiamo incontrando i primi studi, le prime aziende e le prime realtà del sociale. Le presenteremo qui quando il rapporto sarà avviato e loro saranno d’accordo.</p>
-<p>Per diventare partner, la porta è quella della tua categoria: <a class="link" href="{→professionisti}">Per professionisti</a>, <a class="link" href="{→aziende-e-istituzioni/aziende}">Per le aziende</a>, <a class="link" href="{→aziende-e-istituzioni/istituzioni}">Per le istituzioni</a>. Se sei un’associazione o un ente del Terzo settore, scrivici.</p>
-<h3>Siti amici</h3>
-<p>Qui raccoglieremo, man mano, i siti di realtà che stimiamo e che lavorano su temi vicini ai nostri. Un sito amico non è un partner e non fa parte della Fondazione: è un indirizzo che ti consigliamo.</p>
+<p>La Fondazione è nata nel 2026 e la sua rete si sta sempre più tracciando: incontriamo altre realtà sociali, studi notarili e di avvocati, aziende, perché per noi collaborare su temi così importanti è fondamentale. Alcune le vedi già qui sotto.</p>
+<p>Se sei un’associazione o un ente del Terzo settore, o un libero professionista con intenti rivolti al sociale, scrivici. Le possibilità non sono solo di volontariato, ma anche di lavoro attivo, previo colloquio di conoscenza.</p>
+<p>Per diventare partner, la porta è quella della tua categoria: <a class="link" href="{→professionisti}">Per professionisti</a>, <a class="link" href="{→aziende-e-istituzioni/aziende}">Per le aziende</a>, <a class="link" href="{→aziende-e-istituzioni/istituzioni}">Per le istituzioni</a>.</p>
+<h3>I nostri partner</h3>
+<h4>Realtà sociali</h4>
+<ul class="stelle">
+<li><a class="link" href="https://libellulenelcuore.com/" rel="noopener">Libellule nel cuore</a>: progetto no-profit gratuito della Fondazione Maurizio Fragiacomo ETS che aiuta bambini e adolescenti ad affrontare il lutto per la perdita di una persona cara, attraverso un supporto professionale, dedicato e attento. Le psicologhe della fondazione hanno acquisito il know-how di Grief Encounter, una delle più autorevoli organizzazioni britanniche, fondata nel 2003 dalla dottoressa Shelley Gilbert MBE. La visione dell’organizzazione è laica e abbraccia tutte le culture e le tradizioni nella loro unicità.</li>
+</ul>
+<h4>Professionisti</h4>
+<ul class="stelle">
+<li><a class="link" href="https://actonotai.it/" rel="noopener">Il notaio Fabio Franco</a> e il suo studio associato, a Milano, Monza e Caravaggio: successioni, famiglia, enti del Terzo settore. La Fondazione è nata con un suo atto, il 26 febbraio 2026.</li>
+</ul>
+<h4>Formatori</h4>
 <ul class="stelle">
 <li><a class="link" href="https://quietude.support/" rel="noopener">Quietude®</a>: il sostegno spirituale a chi attraversa il morire, e la formazione di chi lo offre, nel Regno Unito. Dalla sua fondatrice, Annie Blampied-Radojćin, e dalle sue docenti nasce con noi <a class="link" href="{→eventi-e-formazione/formazione-accompagnamento}#quietude-italia-2027">Quietude Italia</a>.</li>
-<li><a class="link" href="https://actonotai.it/" rel="noopener">Il notaio Fabio Franco</a> e il suo studio associato, a Milano, Monza e Caravaggio: successioni, famiglia, enti del Terzo settore. La Fondazione è nata con un suo atto, il 26 febbraio 2026.</li>
 </ul>
 <p><a class="vai" href="{→contatti}">Scrivici</a></p>
 """)
@@ -2075,7 +2083,7 @@ DESCRIZIONI = {
     "dona": "Dona alla Fondazione La Rosa d’Oro {se-stripe}con la carta, {/se-stripe}con un bonifico{se-stripe} o con PayPal{/se-stripe}, per un ambito o in memoria di una persona cara. Le donazioni sono detraibili o deducibili.",
     "documenti": "Lo statuto della Fondazione La Rosa d’Oro ETS, i dati della costituzione e dell’iscrizione al Registro unico del Terzo settore, le informative.",
     "contatti": "Scrivi alla Fondazione La Rosa d’Oro: ti rispondiamo di persona e, se serve, ci incontriamo a Milano o dove sei tu.",
-    "partnership": "Con chi lavora la Fondazione La Rosa d’Oro: studi professionali, aziende, istituzioni e realtà del sociale, la realtà collegata Orizzonti Celesti.",
+    "partnership": "I partner della Fondazione La Rosa d’Oro: realtà sociali come Libellule nel cuore, studi professionali, formatori come Quietude, e come diventare partner.",
     "progetti-amici": "I progetti amici della Fondazione La Rosa d’Oro: realtà che stimiamo, nate fuori dalla Fondazione, e il criterio con cui le presentiamo.",
     "privacy": "Come la Fondazione La Rosa d'Oro tratta i tuoi dati: moduli, dediche, donazioni, ricevute, diritti. In parole semplici.",
     "cookie": "{senza-google}Questo sito non usa cookie di profilazione né strumenti di tracciamento. Ecco che cosa significa.{/senza-google}{se-google}I cookie del sito: Google Analytics solo se lo accetti, per misurare visite e annunci, e come cambiare idea.{/se-google}",
