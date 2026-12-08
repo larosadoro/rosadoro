@@ -95,7 +95,7 @@ let sitoGoogle = null;
 function conGoogle() {
   if (sitoGoogle) return sitoGoogle;
   const cartella = fs.mkdtempSync(path.join(os.tmpdir(), 'rosadoro-google-'));
-  for (const f of ['costruisci.py', 'testi_pagine.py']) fs.copyFileSync(path.join(RADICE, f), path.join(cartella, f));
+  for (const f of ['costruisci.py', 'testi_pagine.py', 'testi_inglesi.py']) fs.copyFileSync(path.join(RADICE, f), path.join(cartella, f));
   fs.cpSync(SITO, path.join(cartella, 'sito'), { recursive: true, filter: f => !f.endsWith('dediche.json') });
   execFileSync('python3', ['-c', 'import costruisci as c\nc.GOOGLE_TAG = "' + ID_GOOGLE + '"\nc.MISURA = "3 novembre 2026"\nc.costruisci()'],
     { cwd: cartella, stdio: 'pipe' });

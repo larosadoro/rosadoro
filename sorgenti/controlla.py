@@ -53,6 +53,20 @@ NAVIGATORE = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Ge
 
 problemi, avvisi = [], []
 
+# il sito in inglese (Dacia ed Elias, 8.12.2026): le pagine sotto /en/, ognuna con la sua pagina italiana (LINGUE in costruisci.py)
+EN = "en" + os.sep
+INGLESE_ITALIANO = {os.path.join("en", "index.html"): "index.html",
+                    os.path.join("en", "about-us", "index.html"): os.path.join("chi-siamo", "index.html"),
+                    os.path.join("en", "projects-to-support", "index.html"): os.path.join("progetti", "da-sostenere", "index.html"),
+                    os.path.join("en", "partners", "index.html"): os.path.join("partnership", "index.html"),
+                    os.path.join("en", "donate", "index.html"): os.path.join("dona", "index.html")}
+PROGETTI_EN = os.path.join("en", "projects-to-support", "index.html")
+DONA_EN = os.path.join("en", "donate", "index.html")
+
+
+def inglese(rel):
+    return rel.startswith(EN)
+
 
 def impostazione(nome):
     """il valore di una impostazione di costruisci.py (DOMINIO, FOGLIO), senza eseguirlo"""
@@ -72,7 +86,7 @@ def impostazione_mensili():
 # --------------------------------------------------------------------------
 def controlla_costruzione():
     with tempfile.TemporaryDirectory() as tmp:
-        for nome in ("costruisci.py", "testi_pagine.py"):
+        for nome in ("costruisci.py", "testi_pagine.py", "testi_inglesi.py"):
             shutil.copy(os.path.join(RADICE, nome), tmp)
         shutil.copytree(SITO, os.path.join(tmp, "sito"), ignore=lambda d, fs: [f for f in fs if f == "dediche.json"])
         esito = subprocess.run([sys.executable, "costruisci.py"], cwd=tmp, capture_output=True, text=True)
@@ -221,6 +235,10 @@ def controlla_notizie(pagine):
     for rel in sorted(pagine):
         testo = open(os.path.join(SITO, rel), encoding="utf-8").read()
         moduli, ancore = testo.count('id="modulo-notizie"'), testo.count('id="notizie"')
+        if inglese(rel):                         # le pagine in inglese non hanno il riquadro: le notizie le scriviamo in italiano
+            if moduli or ancore:
+                problemi.append("%s: una pagina inglese non deve avere il riquadro delle notizie, che sono in italiano" % rel)
+            continue
         if moduli != 1 or ancore != 1:
             problemi.append("%s: il riquadro delle notizie c’è %d volte, e #notizie %d: deve esserci una volta sola" % (rel, moduli, ancore))
             continue
@@ -278,6 +296,10 @@ def controlla_stripe(pagine):
     bomboniera = stripe + SEGNO_BOMBONIERA
     progetti = {stripe + SEGNO_PROGETTO + p for p in PROGETTI_CON_DONO}
     for rel, i in verso_stripe:
+        if inglese(rel):                         # le pagine inglesi: la pagina di Stripe in inglese, con lo stesso segno
+            if "?locale=en&" not in i:
+                problemi.append("%s è in inglese, ma porta a Stripe in italiano: %s" % (rel, i))
+            rel, i = INGLESE_ITALIANO.get(rel, rel), i.replace("?locale=en&", "?locale=it&")
         if i not in attesi and not (rel == REGALI and i == regalo) and not (rel == BOMBONIERE and i == bomboniera) \
                 and not (rel == DA_SOSTENERE and i in progetti):
             problemi.append("%s porta a Stripe con un indirizzo diverso da quelli di STRIPE e MENSILI: %s" % (rel, i))
@@ -290,6 +312,11 @@ def controlla_stripe(pagine):
         problemi.append("La pagina dei regali solidali non porta a Stripe con il segno «sito-regalo»: %s" % regalo)
     if BOMBONIERE in pagine and bomboniera not in pagine[BOMBONIERE].indirizzi:
         problemi.append("La pagina delle bomboniere solidali non porta a Stripe con il segno «sito-bomboniera»: %s" % bomboniera)
+    for p in PROGETTI_CON_DONO:
+        if PROGETTI_EN in pagine and (stripe + SEGNO_PROGETTO + p).replace("?locale=it&", "?locale=en&") not in pagine[PROGETTI_EN].indirizzi:
+            problemi.append("Nei Projects to support manca il pulsante di %s, verso Stripe in inglese con il segno «sito-progetto-%s»" % (p, p))
+    if DONA_EN in pagine and atteso.replace("?locale=it&", "?locale=en&") not in pagine[DONA_EN].indirizzi:
+        problemi.append("Nella pagina Donate manca il pulsante verso Stripe in inglese: %s" % atteso.replace("?locale=it&", "?locale=en&"))
     dona = os.path.join(SITO, "dona", "index.html")
     testo = open(dona, encoding="utf-8").read() if os.path.isfile(dona) else ""
     dove = testo.find('href="%s"' % atteso.replace("&", "&amp;"))
@@ -424,12 +451,12 @@ def controlla_misura(pagine):
         if "<header" in testo and testo.index('id="consenso-cookie"') > testo.index("<header"):
             problemi.append("%s: il banner dei cookie deve venire prima della testata, per chi usa la tastiera" % rel)
         pulsanti = re.findall(r'<button type="button" class="([^"]+)" data-consenso="(si|no)">([^<]+)</button>', banner.group(2))
-        if sorted((c, t) for c, _, t in pulsanti) != [("scelta", "Accetta"), ("scelta", "Rifiuta")]:
+        if sorted((c, t) for c, _, t in pulsanti) != ([("scelta", "Accept"), ("scelta", "Decline")] if inglese(rel) else [("scelta", "Accetta"), ("scelta", "Rifiuta")]):
             problemi.append("%s: il banner deve avere «Accetta» e «Rifiuta» con la stessa classe: %s" % (rel, pulsanti))
         if 'class="chiudi-consenso"' not in banner.group(2):
             problemi.append("%s: il banner dei cookie non ha la X per chiudere" % rel)
         piede = testo[testo.find('<footer'):]
-        if not re.search(r'<a class="apri-consenso" href="[^"]*cookie/(index\.html)?#preferenze">Preferenze cookie</a>', piede):
+        if not re.search(r'<a class="apri-consenso" href="[^"]*cookie/(index\.html)?#preferenze">%s</a>' % ("Cookie preferences" if inglese(rel) else "Preferenze cookie"), piede):
             problemi.append("%s: manca «Preferenze cookie» nel piede" % rel)
         regole = regole_csp(testo)
         for nome, voci in (("script-src", [GTM]), ("frame-src", [GTM]), ("img-src", [GTM, "https://*.google-analytics.com"]),
@@ -533,6 +560,7 @@ def controlla_partita_iva(pagine):
     fiscale (CF_PIVA in costruisci.py): nel piede si legge «C.F. e P.IVA …» e nella scheda per i motori di ricerca c'è vatID."""
     numero = impostazione("CF_PIVA")
     piede = "C.F. e P.IVA %s" % numero
+    piede_en = "Tax code and VAT no. %s" % numero              # il piede delle pagine in inglese
     vat = '"vatID": "IT%s"' % numero
     prima = len(problemi)
     if "index.html" not in pagine:
@@ -540,8 +568,8 @@ def controlla_partita_iva(pagine):
     for rel in sorted(pagine, key=lambda r: (r != "index.html", r)):     # la home per prima
         testo = open(os.path.join(SITO, rel), encoding="utf-8").read()
         dove = "La home" if rel == "index.html" else rel
-        if piede not in testo:
-            problemi.append("%s non indica la partita IVA nel piede: manca «%s»" % (dove, piede))
+        if (piede_en if inglese(rel) else piede) not in testo:
+            problemi.append("%s non indica la partita IVA nel piede: manca «%s»" % (dove, piede_en if inglese(rel) else piede))
         if vat not in testo:
             problemi.append("%s non ha la partita IVA nella scheda per i motori di ricerca: manca %s" % (dove, vat))
     if len(problemi) == prima:
@@ -554,12 +582,13 @@ def controlla_sede(pagine):
     coincidono dappertutto. È l'indirizzo dell'atto costitutivo (art. 2) e dell'iscrizione al RUNTS (SEDE in costruisci.py)."""
     sede = impostazione("SEDE")
     piede = "C.F. e P.IVA %s · Sede legale: %s ·" % (impostazione("CF_PIVA"), sede)
+    piede_en = "Tax code and VAT no. %s · Registered office: %s, Italy ·" % (impostazione("CF_PIVA"), sede.replace("Milano", "Milan"))
     prima = len(problemi)
     for rel in sorted(pagine, key=lambda r: (r != "index.html", r)):     # la home per prima
         testo = open(os.path.join(SITO, rel), encoding="utf-8").read()
         dove = "La home" if rel == "index.html" else rel
-        if piede not in testo:
-            problemi.append("%s non ha la sede legale nel piede, dopo la partita IVA: manca «%s»" % (dove, piede))
+        if (piede_en if inglese(rel) else piede) not in testo:
+            problemi.append("%s non ha la sede legale nel piede, dopo la partita IVA: manca «%s»" % (dove, piede_en if inglese(rel) else piede))
         indirizzo = re.search(r'"address": \{"@type": "PostalAddress", "streetAddress": "([^"]*)", "postalCode": "([^"]*)", '
                               r'"addressLocality": "([^"]*)"', testo)
         if not indirizzo:
@@ -673,6 +702,52 @@ def controlla_sicurezza(pagine):
             problemi.append("%s: manca la regola sul referrer (%s)" % (rel, REFERRER))
     if len(problemi) == prima:
         print("Regola di sicurezza (CSP) e referrer: in tutte le %d pagine" % len(pagine))
+
+
+def controlla_lingue(pagine):
+    """Il sito in inglese (Dacia ed Elias, 8.12.2026): ogni pagina inglese è in inglese (lang="en") e ha la sua pagina italiana;
+    le due si indicano a vicenda ai motori di ricerca (hreflang, con l’italiano come lingua predefinita) e si raggiungono con
+    «English» e «Italiano». Ogni pagina italiana ha «English», che porta alla sua pagina inglese o alla home inglese."""
+    dominio = impostazione("DOMINIO").rstrip("/")
+    prima = len(problemi)
+    italiano_inglese = {it: en for en, it in INGLESE_ITALIANO.items()}
+    def indirizzo(rel):
+        cartella = os.path.dirname(rel).replace(os.sep, "/")
+        return dominio + "/" + (cartella + "/" if cartella else "")
+    for rel in sorted(pagine):
+        if rel == "404.html":
+            continue
+        testo = open(os.path.join(SITO, rel), encoding="utf-8").read()
+        if inglese(rel):
+            if '<html lang="en">' not in testo:
+                problemi.append("%s: una pagina inglese deve dire lang=\"en\"" % rel)
+            it = INGLESE_ITALIANO.get(rel)
+            if not it or it not in pagine:
+                problemi.append("%s: la pagina inglese non ha la sua pagina italiana" % rel)
+                continue
+            coppia, verso_la_coppia = it, re.search(r'<a class="lingua" href="([^"]*)" hreflang="it" lang="it">Italiano</a>', testo)
+            atteso_verso = "/" + os.path.dirname(it).replace(os.sep, "/") + ("/" if os.path.dirname(it) else "")
+        else:
+            if '<html lang="it">' not in testo:
+                problemi.append("%s: una pagina italiana deve dire lang=\"it\"" % rel)
+            coppia = italiano_inglese.get(rel)
+            verso_la_coppia = re.search(r'<a class="lingua" href="([^"]*)" hreflang="en" lang="en">English</a>', testo)
+            atteso_verso = "/" + os.path.dirname(coppia or os.path.join("en", "index.html")).replace(os.sep, "/") + "/"
+        if not verso_la_coppia:
+            problemi.append("%s: manca il pulsante «%s» nella riga in alto" % (rel, "Italiano" if inglese(rel) else "English"))
+        elif verso_la_coppia.group(1) != atteso_verso:
+            problemi.append("%s: «%s» porta a %s invece che a %s" % (rel, "Italiano" if inglese(rel) else "English", verso_la_coppia.group(1), atteso_verso))
+        if coppia:
+            it_rel, en_rel = (coppia, rel) if inglese(rel) else (rel, coppia)
+            for lingua, quale in (("it", it_rel), ("en", en_rel), ("x-default", it_rel)):
+                riga = '<link rel="alternate" hreflang="%s" href="%s">' % (lingua, indirizzo(quale))
+                if riga not in testo:
+                    problemi.append("%s: manca per i motori di ricerca %s" % (rel, riga))
+    for en in INGLESE_ITALIANO:
+        if en not in pagine:
+            problemi.append("Manca la pagina inglese %s" % en)
+    if len(problemi) == prima:
+        print("Lingue: %d pagine in inglese, ognuna con la sua italiana, «English» e «Italiano» e hreflang a posto" % len(INGLESE_ITALIANO))
 
 
 def controlla_script_del_foglio():
@@ -821,6 +896,7 @@ def main():
         controlla_misura(pagine)
         controlla_motori(pagine)
         controlla_sicurezza(pagine)
+        controlla_lingue(pagine)
         controlla_script_del_foglio()
         controlla_giardino()
         controlla_indexnow()

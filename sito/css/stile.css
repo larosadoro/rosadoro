@@ -855,3 +855,13 @@ h3.progetto{font-size:40px;line-height:1.15;margin:80px 0 28px;padding-top:28px;
 .modulo fieldset.immagini .gruppo{grid-column:1/-1;margin:10px 0 0;font-size:15px;line-height:1.4;color:var(--testo-60);max-width:none}
 .modulo label.immagine.dal-giardino{padding:6px 6px 10px}
 .modulo label.immagine.dal-giardino img{max-width:none;aspect-ratio:1;object-fit:cover}
+
+/* il sito in inglese (Dacia ed Elias, 8.12.2026): «English» (o «Italiano») in fondo alla riga in alto, dopo un filo;
+   sul telefono «EN» (o «IT») accanto a «Menu»; sotto i 375 px non sta, e la voce va dentro il menu */
+.menu-sec .lingua{border-left:1px solid var(--filo-forte);padding-left:24px}
+.lingua-tel{display:none}
+.menu-sec-mobile .solo-stretto{display:none}
+@media (max-width:1023px){
+  .lingua-tel{display:inline-flex;align-items:center;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--secondario);padding:11px 4px;margin-left:auto}
+}
+@media (max-width:374px){.lingua-tel{display:none}.menu-sec-mobile .solo-stretto{display:list-item}}
