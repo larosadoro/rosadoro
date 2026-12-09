@@ -1479,7 +1479,7 @@ FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect
 # I pagamenti di Stripe partono in inglese (locale=en), con lo stesso segno delle pagine italiane: per Lux sono le stesse donazioni.
 # --------------------------------------------------------------------------
 LINGUE = {"": "en", "chi-siamo": "en/about-us", "progetti/da-sostenere": "en/support-a-project",
-          "partnership": "en/partners", "dona": "en/donate"}
+          "partnership": "en/partners", "dona": "en/donate", "privacy": "en/privacy-policy", "cookie": "en/cookie-policy"}
 ITALIANO = {en: it for it, en in LINGUE.items()}
 PAGINE_EN = {
     "en": dict(voce="Home", titolo="La Rosa d’Oro", occhiello="", hero="casa", tipo="home", saluto=HOME_EN["saluto"],
@@ -1488,6 +1488,9 @@ PAGINE_EN = {
     "en/support-a-project": dict(voce="Support a project", titolo="Support a project", occhiello="Projects", hero="avorio", tipo="pagina"),
     "en/partners": dict(voce="Partners", titolo="Partners", occhiello="The Foundation", hero="avorio", tipo="pagina"),
     "en/donate": dict(voce="Donate", titolo="Support the Foundation", occhiello="Donations", hero="avorio", tipo="pagina"),
+    # le due informative tradotte (9.12.2026): fuori dal menu, nel piede come quelle italiane
+    "en/privacy-policy": dict(voce="Privacy policy", titolo="Privacy policy", occhiello="Legal notes", hero="avorio", tipo="pagina"),
+    "en/cookie-policy": dict(voce="Cookie policy", titolo="Cookie policy", occhiello="Legal notes", hero="avorio", tipo="pagina"),
 }
 MENU_EN = ("en/about-us", "en/support-a-project", "en/partners", "en/donate")
 # i dati della Fondazione nel piede delle pagine inglesi: gli stessi del piede italiano, in inglese (controlla.py li verifica)
@@ -1539,10 +1542,9 @@ def header_en(da):
 
 def footer_en(da):
     pagine = "".join('<li><a href="%s">%s</a></li>' % (verso(da, c), sfuggi(PAGINE_EN[c]["voce"])) for c in MENU_EN)
-    legali = ('<a href="%s" hreflang="it">Privacy policy</a> (in Italian) · <a href="%s" hreflang="it">Cookie policy</a> (in Italian)'
-              % (verso(da, "privacy"), verso(da, "cookie")))
+    legali = ('<a href="%s">Privacy policy</a> · <a href="%s">Cookie policy</a>' % (verso(da, "en/privacy-policy"), verso(da, "en/cookie-policy")))
     if GOOGLE_TAG:
-        legali += ' · <a class="apri-consenso" href="%s#preferenze">Cookie preferences</a>' % verso(da, "cookie")
+        legali += ' · <a class="apri-consenso" href="%s#preferenze">Cookie preferences</a>' % verso(da, "en/cookie-policy")
     dati = " · ".join(sfuggi(x) for x in (ENTE["nome"], ENTE_EN["forma"], ENTE_EN["cfpiva"], ENTE_EN["sedelegale"], ENTE_EN["runts"], ENTE_EN["atto"]))
     return """<footer class="pie">
   <div class="pagina">
@@ -1574,10 +1576,20 @@ def banner_cookie_en(da):
             '<button type="button" class="chiudi-consenso" aria-label="Close: the same as declining">×</button>'
             '<p>With your permission we use Google Analytics cookies to count visits and measure the results of our ads on Google. '
             'If you decline or close this box, Google Analytics does not start. '
-            '<a class="link" href="%s" hreflang="it">Cookie policy</a> (in Italian)</p>'
+            '<a class="link" href="%s">Cookie policy</a></p>'
             '<p class="pulsanti"><button type="button" class="scelta" data-consenso="si">Accept</button>'
             '<button type="button" class="scelta" data-consenso="no">Decline</button></p></div>\n'
-            % (sfuggi(GOOGLE_TAG), verso(da, "cookie")))
+            % (sfuggi(GOOGLE_TAG), verso(da, "en/cookie-policy")))
+
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+
+def data_informativa_en():
+    """il giorno dell’ultimo aggiornamento dell’informativa (data_informativa), in inglese: «1 November 2026»"""
+    giorni = [g.split() for g in (MENSILE, RICEVUTE, MISURA, INFORMATIVA) if g]
+    if not giorni:
+        return "26 October 2026, before the website opened"
+    n, mese, anno = max(giorni, key=lambda g: (int(g[2]), MESI.index(g[1]), int(g[0])))
+    return "%s %s %s" % (n, MONTHS[MESI.index(mese)], anno)
 
 def mensili_en():
     """i pulsanti mensili di Dona, in inglese («10 euros a month», «Other amount»)"""
@@ -1587,7 +1599,8 @@ def mensili_en():
                                                   % (sfuggi(link + SEGNO_SITO), sfuggi(scritta(s))) for s, link in MENSILI if link)
 
 def gettoni_en(html, da):
-    html = gettoni(html.replace("{mensili}", mensili_en() if MENSILE else ""), da)
+    html = html.replace("{mensili}", mensili_en() if MENSILE else "").replace("{informativa-data}", data_informativa_en())
+    html = gettoni(html, da)
     return html.replace(*SEGNO_EN)               # la pagina di Stripe in inglese, con lo stesso segno
 
 def corpo_home_en(da):
@@ -1654,7 +1667,7 @@ def pagina_en(da):
         sotto, classe_sotto = sfuggi(HOME_EN["tagline"]), "sotto"
     else:
         t = TESTI_EN[da]
-        sotto, classe_sotto = sfuggi(t["sotto"]), "sotto" + (" motto" if t.get("motto") else "")
+        sotto, classe_sotto = sfuggi(secondo_google(t["sotto"])), "sotto" + (" motto" if t.get("motto") else "")
     dati = DATI_STRUTTURATI + ('</script>\n<script type="application/ld+json">' + briciole_en(da, p) if da != "en" else "")
     return """<!DOCTYPE html>
 <html lang="en">

@@ -59,7 +59,9 @@ INGLESE_ITALIANO = {os.path.join("en", "index.html"): "index.html",
                     os.path.join("en", "about-us", "index.html"): os.path.join("chi-siamo", "index.html"),
                     os.path.join("en", "support-a-project", "index.html"): os.path.join("progetti", "da-sostenere", "index.html"),
                     os.path.join("en", "partners", "index.html"): os.path.join("partnership", "index.html"),
-                    os.path.join("en", "donate", "index.html"): os.path.join("dona", "index.html")}
+                    os.path.join("en", "donate", "index.html"): os.path.join("dona", "index.html"),
+                    os.path.join("en", "privacy-policy", "index.html"): os.path.join("privacy", "index.html"),
+                    os.path.join("en", "cookie-policy", "index.html"): os.path.join("cookie", "index.html")}
 PROGETTI_EN = os.path.join("en", "support-a-project", "index.html")
 DONA_EN = os.path.join("en", "donate", "index.html")
 
@@ -456,7 +458,9 @@ def controlla_misura(pagine):
         if 'class="chiudi-consenso"' not in banner.group(2):
             problemi.append("%s: il banner dei cookie non ha la X per chiudere" % rel)
         piede = testo[testo.find('<footer'):]
-        if not re.search(r'<a class="apri-consenso" href="[^"]*cookie/(index\.html)?#preferenze">%s</a>' % ("Cookie preferences" if inglese(rel) else "Preferenze cookie"), piede):
+        # le pagine inglesi riaprono il banner dall’informativa inglese sui cookie (9.12.2026)
+        verso_cookie, scritta = ("en/cookie-policy/", "Cookie preferences") if inglese(rel) else ("cookie/", "Preferenze cookie")
+        if not re.search(r'<a class="apri-consenso" href="[^"]*%s(index\.html)?#preferenze">%s</a>' % (re.escape(verso_cookie), scritta), piede):
             problemi.append("%s: manca «Preferenze cookie» nel piede" % rel)
         regole = regole_csp(testo)
         for nome, voci in (("script-src", [GTM]), ("frame-src", [GTM]), ("img-src", [GTM, "https://*.google-analytics.com"]),
