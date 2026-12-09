@@ -830,6 +830,11 @@ h3.progetto{font-size:40px;line-height:1.15;margin:80px 0 28px;padding-top:28px;
 .esempio{margin:28px 0 36px;max-width:640px}
 .esempio img{display:block;width:100%;height:auto;border:1px solid var(--filo-forte);background:var(--avorio)}
 .esempio figcaption{margin-top:10px;font-family:var(--display);font-style:italic;font-size:19px;line-height:1.45;color:var(--testo-70)}
+/* il calendario delle semine (Dacia ed Elias, 9.12): due pagine affiancate, la copertina e un mese, con la didascalia sotto */
+.anteprime{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 36px;max-width:640px}
+.anteprime img{display:block;width:100%;height:auto;border:1px solid var(--filo-forte);background:var(--carta)}
+.anteprime figcaption{grid-column:1/-1;font-family:var(--display);font-style:italic;font-size:19px;line-height:1.45;color:var(--testo-70)}
+@media (max-width:600px){.anteprime{gap:12px}}
 /* la ricerca nel sito (Dacia ed Elias, 14.11): la lente con «Cerca» in alto, sul telefono la prima voce del menu; la pagina dei risultati */
 .lente{width:15px;height:15px;flex:none}
 .menu-sec>li{display:flex;align-items:center}

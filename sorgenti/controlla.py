@@ -39,7 +39,7 @@ Sul sito pubblicato (lo fa il workflow .github/workflows/controlli.yml ogni matt
 
 Usa solo Python, più node per il JavaScript.
 """
-import base64, hashlib, html.parser, json, os, re, shutil, socket, ssl, subprocess, sys, tempfile, time
+import base64, datetime, hashlib, html.parser, json, os, re, shutil, socket, ssl, subprocess, sys, tempfile, time
 import urllib.error, urllib.parse, urllib.request, urllib.robotparser
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -603,6 +603,29 @@ def controlla_sede(pagine):
         print("Sede legale: %s nel piede di ogni pagina e nella scheda per i motori di ricerca" % sede)
 
 
+def controlla_calendario(pagine):
+    """Il calendario delle semine (Dacia ed Elias, 9.12.2026): la pagina chiede l’anno di CALENDARIO, il PDF di quell’anno c’è
+    davvero nel sito (l’email dello script del foglio porta lì), e l’anno è questo o il prossimo, gli unici che lo script accetta:
+    a gennaio il calendario dell’anno prima va cambiato, sennò chi lo chiede non riceve niente."""
+    anno = impostazione("CALENDARIO")
+    if not anno:
+        return
+    prima = len(problemi)
+    rel = os.path.join("calendario-delle-semine", "index.html")
+    if rel not in pagine:
+        problemi.append("CALENDARIO è acceso ma manca la pagina calendario-delle-semine")
+    elif '<input type="hidden" name="anno" value="%s">' % anno not in open(os.path.join(SITO, rel), encoding="utf-8").read():
+        problemi.append("La pagina del calendario non chiede il calendario %s di CALENDARIO" % anno)
+    pdf = os.path.join(SITO, "allegati", "calendario-delle-semine-%s.pdf" % anno)
+    if not os.path.isfile(pdf) or open(pdf, "rb").read(5) != b"%PDF-":
+        problemi.append("Manca il PDF del calendario: %s (l’email dello script del foglio porta lì)" % os.path.relpath(pdf, RADICE))
+    oggi = datetime.date.today().year
+    if not anno.isdigit() or not oggi <= int(anno) <= oggi + 1:
+        problemi.append("CALENDARIO è %s: lo script del foglio manda solo il calendario di quest’anno o del prossimo" % anno)
+    if len(problemi) == prima:
+        print("Calendario delle semine: %s, con il suo PDF" % anno)
+
+
 def controlla_motori(pagine):
     """Il sito è aperto ai motori di ricerca dal 26.10.2026 (Elias). Restano fuori la pagina del giardino e le sue dediche, come
     promette l'informativa, e la foto della bambina in Dopo di Noi, finché Elias e Dacia non decidono se tenerla (Elias, 26.10):
@@ -898,6 +921,7 @@ def main():
         controlla_partita_iva(pagine)
         controlla_sede(pagine)
         controlla_misura(pagine)
+        controlla_calendario(pagine)
         controlla_motori(pagine)
         controlla_sicurezza(pagine)
         controlla_lingue(pagine)

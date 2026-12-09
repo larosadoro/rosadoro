@@ -20,6 +20,9 @@
  * una riga nella scheda dei Contatti, con la richiesta «notizie», e la stessa
  * email di conferma. Chi presenta un progetto può chiedere le notizie con una
  * casella, come nei Contatti.
+ * Riceve le richieste del calendario delle semine (Elias, 9.12.2026): una riga «calendario» nella scheda dei Contatti
+ * e un’email con il collegamento al PDF dell’anno, e con la conferma delle notizie se la persona ha spuntato la casella.
+ * Ogni anno, a dicembre, a chi l’ha chiesto e non si è cancellato si manda il calendario nuovo.
  * E riceve le iscrizioni di chi dona a Lux e spunta la casella delle notizie: le manda il server di Lux,
  * solo dopo che il pagamento è confermato, firmate con il segreto SEGRETO_LUX (nelle proprietà dello
  * script e in Vercel). Diventano righe «notizie» con Fonte «LUX», con la stessa email di conferma.
@@ -77,7 +80,8 @@ var CAMPI = {
   contatto: { nome: ['nome', 'oggetto'], testo: ['messaggio'] },
   progetto: { nome: ['progetto', 'nome', 'ente'], testo: ['descrizione', 'bisogno'] },
   dedica: { nome: ['ricordo', 'nome'], testo: ['dedica'] },
-  notizie: { nome: [], testo: [] }
+  notizie: { nome: [], testo: [] },
+  calendario: { nome: [], testo: [] }
 };
 var LINK = /https?:\/\/|www\.|href\s*=|<\s*a\b|<\/?[a-z][a-z0-9]*(\s[^<>]*)?\/?>/i;
 
@@ -134,14 +138,18 @@ function doPost(e) {
       // senza la risposta di Turnstile la pagina lo deve sapere, e propone di scrivere dalla propria posta;
       // a un programma si finge di accettare
       return rispondi(conJs, { success: !controllo.controllo, error: controllo.controllo ? 'controllo' : undefined,
-                               dedica: modulo === 'dedica', progetto: modulo === 'progetto', iscrizione: modulo === 'notizie' });
+                               dedica: modulo === 'dedica', progetto: modulo === 'progetto', iscrizione: modulo === 'notizie',
+                               calendario: modulo === 'calendario' });
     }
     var verifica = controllo.verifica || '';
-    // l’iscrizione dal riquadro è solo un indirizzo, e senza l’email di conferma non serve: si chiede di riprovare
+    // l’iscrizione dal riquadro e la richiesta del calendario sono solo un indirizzo, e senza l’email non servono:
+    // la pagina propone di scriverci dalla propria posta
     if (verifica && modulo === 'notizie') return rispondi(conJs, { success: false, error: 'controllo', iscrizione: true });
+    if (verifica && modulo === 'calendario') return rispondi(conJs, { success: false, error: 'controllo', calendario: true });
     if (modulo === 'dedica') return riceviDedica(p, conJs, verifica);
     if (modulo === 'progetto') return riceviProgetto(p, conJs, verifica);
     if (modulo === 'notizie') return riceviIscrizione(p, conJs);
+    if (modulo === 'calendario') return riceviCalendario(p, conJs);
     var nome = pulisci(p.nome, MASSIMO.nome);
     var email = pulisci(p.email, MASSIMO.email).toLowerCase();
     var oggetto = pulisci(p.oggetto, MASSIMO.oggetto);
@@ -665,6 +673,64 @@ function firmaDiLux(email, quando, versione, firmaArrivata) {
 }
 
 
+/* ---- 4b. il calendario delle semine (Elias, 9.12.2026) ---- */
+
+/* chi lascia l’email nella pagina del calendario: una riga «calendario» nella scheda dei Contatti, con il consenso alle
+   notizie se ha spuntato la casella, e un’email con il collegamento al PDF dell’anno (allegati/calendario-delle-semine-ANNO.pdf
+   sul sito), il collegamento per non riceverlo più e, con la casella, la conferma delle notizie. L’anno lo dice il modulo:
+   vale solo quello in corso o il prossimo. Allo stesso indirizzo il calendario parte al massimo una volta ogni
+   GIORNI_TRA_CONFERME giorni: la richiesta ripetuta si scrive, ma riparte solo la conferma delle notizie, se serve */
+function riceviCalendario(p, conJs) {
+  var email = pulisci(p.email, MASSIMO.email).toLowerCase();
+  var pagina = pulisci(p.pagina, MASSIMO.pagina).replace(/[^a-z0-9\/\-_.]/gi, '');
+  var sito = SITI.indexOf(p._sito) >= 0 ? p._sito : SITI[0];
+  var notizie = p.notizie === 'si' || p.notizie === 'sì';
+  var adesso = new Date();
+  var anno = String(p.anno || '');
+  var questo = adesso.getFullYear();
+  if (!EMAIL.test(email)) return rispondi(conJs, { success: false, error: 'email', calendario: true });
+  if (!/^\d{4}$/.test(anno) || Number(anno) < questo || Number(anno) > questo + 1) {
+    return rispondi(conJs, { success: false, error: 'campi', calendario: true });
+  }
+  var riga = {};
+  riga[C.arrivato] = adesso;
+  riga[C.fonte] = 'Sito';
+  riga[C.pagina] = pagina ? testo(pagina) : '';
+  riga[C.richiesta] = 'calendario';
+  riga[C.email] = testo(email);
+  riga[C.messaggio] = 'Calendario delle semine ' + anno;
+  riga[C.consenso] = notizie ? 'sì' : 'no';
+  riga[C.testoConsenso] = notizie ? testo(pulisci(p.consenso, MASSIMO.versione)) : '';
+  riga[C.ente] = 'Fondazione';
+  riga[C.stato] = 'mandato';
+  riga[C.cancella] = collegamentoPerCancellarsi(email, sito);
+  scriviRiga(riga);
+  if (inviatoDaPoco('calendario-', email)) {
+    var conferma = notizie ? chiediConferma(email, sito, 'calendario') : false;
+    return rispondi(conJs, { success: true, calendario: true, gia: true, conferma: conferma });
+  }
+  var conLaConferma = notizie && !confermaRecente(email);
+  var pezzi = [
+    'Buongiorno,',
+    'ecco il calendario delle semine ' + anno + ' della Fondazione La Rosa d’Oro, che hai chiesto dal nostro sito. È un PDF da sfogliare, un mese per pagina, e si stampa anche a casa:',
+    { indirizzo: sito + 'allegati/calendario-delle-semine-' + anno + '.pdf', pulsante: 'Scarica il calendario' },
+    'Ogni anno, a dicembre, ti manderemo quello nuovo. Se non lo vuoi più, o se non l’hai chiesto tu, apri questo collegamento e tocca «Cancellami»:',
+    { indirizzo: collegamentoPerCancellarsi(email, sito), parole: 'La pagina per non ricevere più il calendario' }
+  ];
+  if (conLaConferma) {
+    var quando = String(Math.floor(Date.now() / 1000));
+    pezzi.push('Hai chiesto anche di ricevere, ogni tanto, le nostre notizie per email. Per confermare che questo indirizzo è tuo apri il collegamento qui sotto e tocca «Confermo». Senza la conferma non ti manderemo notizie.',
+               { indirizzo: sito + 'contatti/?conferma=' + base64url(email) + '.' + quando + '.' + firma(email + '|' + quando),
+                 parole: 'Conferma la tua email per le notizie' });
+  }
+  pezzi.push(FIRMA);
+  manda({ to: email, subject: 'Il calendario delle semine ' + anno, pezzi: pezzi });
+  segnaInvio('calendario-', email);
+  if (conLaConferma) segnaConferma(email);
+  return rispondi(conJs, { success: true, calendario: true, conferma: conLaConferma });
+}
+
+
 /* ---- 5. la conferma dell’indirizzo per le notizie, e la cancellazione ---- */
 
 // la prima frase dell’email di conferma e l’ultima, secondo da dove arriva la richiesta
@@ -672,7 +738,8 @@ var PERCHE = {
   contatto: ['ci hai scritto dal sito della Fondazione La Rosa d’Oro e hai chiesto', 'Al messaggio che ci hai scritto rispondiamo comunque di persona.'],
   progetto: ['ci hai presentato un progetto dal sito della Fondazione La Rosa d’Oro e hai chiesto', 'Al progetto rispondiamo comunque di persona.'],
   iscrizione: ['dal sito della Fondazione La Rosa d’Oro hai chiesto', ''],
-  lux: ['donando a Lux, il progetto della Fondazione La Rosa d’Oro per un uso consapevole del digitale, hai chiesto', '']
+  lux: ['donando a Lux, il progetto della Fondazione La Rosa d’Oro per un uso consapevole del digitale, hai chiesto', ''],
+  calendario: ['chiedendo il calendario delle semine dal sito della Fondazione La Rosa d’Oro hai chiesto anche', '']
 };
 
 function chiediConferma(email, sito, motivo) {
@@ -703,22 +770,27 @@ function chiediConferma(email, sito, motivo) {
 /* quando è partita l’ultima email di conferma per un indirizzo: sta nelle proprietà dello script, perché la memoria
    temporanea di Google dura al massimo sei ore, con l’indirizzo firmato e non in chiaro. Le date più vecchie di
    GIORNI_TRA_CONFERME giorni si cancellano quando se ne scrive una nuova */
-function confermaRecente(email) {
-  var quando = Number(PropertiesService.getScriptProperties().getProperty('conferma-' + firma(email).slice(0, 32)) || 0);
+function confermaRecente(email) { return inviatoDaPoco('conferma-', email); }
+
+function segnaConferma(email) { segnaInvio('conferma-', email); }
+
+/* lo stesso per le altre email che partono a chi compila un modulo (il calendario: prefisso «calendario-») */
+function inviatoDaPoco(prefisso, email) {
+  var quando = Number(PropertiesService.getScriptProperties().getProperty(prefisso + firma(email).slice(0, 32)) || 0);
   return Date.now() / 1000 - quando < GIORNI_TRA_CONFERME * 24 * 60 * 60;
 }
 
-function segnaConferma(email) {
+function segnaInvio(prefisso, email) {
   var prop = PropertiesService.getScriptProperties();
   var adesso = Math.floor(Date.now() / 1000);
   try {
     var tutte = prop.getProperties();
     Object.keys(tutte).forEach(function (k) {
-      if (k.indexOf('conferma-') === 0 && adesso - Number(tutte[k]) >= GIORNI_TRA_CONFERME * 24 * 60 * 60) prop.deleteProperty(k);
+      if (k.indexOf(prefisso) === 0 && adesso - Number(tutte[k]) >= GIORNI_TRA_CONFERME * 24 * 60 * 60) prop.deleteProperty(k);
     });
-    prop.setProperty('conferma-' + firma(email).slice(0, 32), String(adesso));
+    prop.setProperty(prefisso + firma(email).slice(0, 32), String(adesso));
   } catch (errore) {
-    console.error(errore);                         // se le proprietà sono piene, la conferma è partita lo stesso
+    console.error(errore);                         // se le proprietà sono piene, l’email è partita lo stesso
   }
 }
 
@@ -782,7 +854,8 @@ function confermaNotizie(codice) {
 }
 
 /* «Cancellami»: in tutte le righe di quell’indirizzo il consenso diventa «ritirato», con la data;
-   le iscrizioni dal riquadro passano allo stato «cancellato». Se non c’è più niente da cancellare,
+   le iscrizioni dal riquadro passano allo stato «cancellato». Le richieste del calendario passano a «cancellato»
+   anche senza il consenso alle notizie: il calendario nuovo non parte più. Se non c’è più niente da cancellare,
    la risposta è la stessa: le notizie comunque non arrivano */
 function cancellaNotizie(codice) {
   var parti = codice.split('.');
@@ -793,6 +866,7 @@ function cancellaNotizie(codice) {
     return { success: false, testo: 'Il collegamento non è valido. Scrivici a ' + AVVISI_A + ', e ti cancelliamo noi.' };
   }
   var foglio = SpreadsheetApp.getActive().getSheetByName(SCHEDA);
+  var calendario = false;
   var blocco = LockService.getScriptLock();
   blocco.waitLock(20000);
   try {
@@ -803,6 +877,11 @@ function cancellaNotizie(codice) {
     var adesso = new Date();
     for (var i = 1; i < dati.length; i++) {
       if (String(dati[i][cEmail]).trim().toLowerCase() !== email) continue;
+      if (dati[i][cRichiesta] === 'calendario' && dati[i][cStato] !== 'cancellato') {
+        calendario = true;
+        foglio.getRange(i + 1, cStato + 1).setValue('cancellato');
+        if (!dati[i][cRitirato]) foglio.getRange(i + 1, cRitirato + 1).setValue(adesso);
+      }
       if (dati[i][cConsenso] !== 'sì') continue;
       foglio.getRange(i + 1, cConsenso + 1).setValue('ritirato');
       foglio.getRange(i + 1, cRitirato + 1).setValue(adesso);
@@ -812,6 +891,7 @@ function cancellaNotizie(codice) {
   } finally {
     blocco.releaseLock();
   }
+  if (calendario) return { success: true, testo: 'Fatto: non ti manderemo più il calendario delle semine né le notizie.' };
   return { success: true, testo: 'Fatto: non ti manderemo più le notizie. Se cambi idea, puoi iscriverti di nuovo dal riquadro in fondo alla pagina.' };
 }
 
@@ -858,6 +938,18 @@ function rispondi(conJs, dati) {
     return pagina('La dedica non è partita', '<p>' + (dati.error === 'email'
       ? 'Controlla la tua email: l’indirizzo non sembra completo.'
       : 'Controlla di aver scritto il nome da ricordare, il tuo nome e la tua email, e di aver spuntato la casella.') +
+      ' Torna indietro con il tasto «Indietro» del browser, oppure scrivici a ' + AVVISI_A + '.</p>');
+  }
+  if (dati.calendario) {
+    if (dati.success) {
+      return pagina('Grazie', '<p>' + (dati.gia ? 'Il calendario te l’abbiamo già mandato nei giorni scorsi.' : 'Ti abbiamo mandato il calendario per email.') +
+        ' Se non lo vedi entro qualche minuto, guarda nella posta indesiderata e aggiungi ' + AVVISI_A + ' ai tuoi contatti.</p>' +
+        (dati.conferma ? '<p>Per le notizie, nell’email trovi anche il collegamento per confermare l’indirizzo.</p>' : '') +
+        '<p>Per tornare al sito usa il tasto «Indietro» del browser.</p>');
+    }
+    return pagina('Il calendario non è partito', '<p>' + (dati.error === 'email'
+      ? 'Controlla la tua email: l’indirizzo non sembra completo.'
+      : 'Qualcosa non ha funzionato.') +
       ' Torna indietro con il tasto «Indietro» del browser, oppure scrivici a ' + AVVISI_A + '.</p>');
   }
   if (dati.iscrizione) {

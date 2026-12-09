@@ -718,7 +718,7 @@ TESTI["lasciti/dopo-di-noi"] = dict(
 TESTI["privacy"] = dict(
     sotto="Come trattiamo i tuoi dati, in parole semplici.",
     corpo="""
-<p>Questa pagina spiega quali dati raccogliamo quando visiti il sito, scrivi alla Fondazione, ne chiedi le notizie, dedichi un ricordo, ci presenti un progetto, ci mandi la tua candidatura o fai una donazione, e quali usiamo quando siamo noi a scriverti per primi; perché li raccogliamo, per quanto tempo li teniamo e quali sono i tuoi diritti. È scritta per essere letta, non solo per essere pubblicata: se qualcosa non è chiaro, scrivici.</p>
+<p>Questa pagina spiega quali dati raccogliamo quando visiti il sito, scrivi alla Fondazione, ne chiedi le notizie o il calendario delle semine, dedichi un ricordo, ci presenti un progetto, ci mandi la tua candidatura o fai una donazione, e quali usiamo quando siamo noi a scriverti per primi; perché li raccogliamo, per quanto tempo li teniamo e quali sono i tuoi diritti. È scritta per essere letta, non solo per essere pubblicata: se qualcosa non è chiaro, scrivici.</p>
 
 <h3>Chi è il titolare</h3>
 <p>Il titolare del trattamento è la <strong>Fondazione La Rosa d'Oro ETS</strong>, con sede in via Bianca di Savoia 17, 20122 Milano, iscritta al Registro unico nazionale del Terzo settore (RUNTS, sezione g, rep. n. 170120), codice fiscale e partita IVA 14629350969. Per ogni domanda sui tuoi dati scrivi a <a class="link" href="mailto:segreteria@larosadoro.org">segreteria@larosadoro.org</a>. La Fondazione non ha nominato un responsabile della protezione dei dati: la legge non lo richiede per un ente con trattamenti di questa dimensione.</p>
@@ -731,7 +731,10 @@ TESTI["privacy"] = dict(
 <h3>Quando ci scrivi</h3>
 <p>Dal modulo dei <a class="link" href="{→contatti}">Contatti</a> ci arrivano il tuo nome, il tuo indirizzo di posta elettronica, il messaggio e la pagina del sito da cui hai aperto il modulo. Li usiamo solo per risponderti. La base giuridica è il rapporto che ci chiedi di avviare e il nostro legittimo interesse a rispondere a chi ci scrive. I messaggi finiscono in un foglio di lavoro della Fondazione, che vedono soltanto le persone incaricate di rispondere. Li conserviamo fino a tre anni dalla nostra risposta, e più a lungo solo se ne nasce un rapporto con la Fondazione. Lo stesso vale per i messaggi che ci mandi per posta elettronica.</p>
 <h3>Quando chiedi le notizie</h3>
-<p>Puoi chiedere le notizie della Fondazione dal riquadro «Restiamo in contatto», che trovi prima del piede di ogni pagina, con il pulsante che compare dopo aver mandato una dedica nel giardino dei ricordi, oppure spuntando la casella nel modulo dei Contatti, in quello dei progetti o in quello per donare a Lux, su <a class="link" href="https://lux.larosadoro.org/" rel="noopener">lux.larosadoro.org</a>. Dal riquadro e dal pulsante del giardino ci arriva soltanto il tuo indirizzo di posta elettronica, con la pagina da cui ti iscrivi. Da Lux ci arriva soltanto l’indirizzo, e solo dopo che la donazione è andata a buon fine. Le notizie raccontano le attività della Fondazione e non ti chiedono di donare. Ti mandiamo un’email per confermare che l’indirizzo è tuo, e ti scriviamo soltanto dopo la conferma. Insieme al consenso conserviamo la data della conferma e la versione del testo che hai accettato. La base giuridica è il tuo consenso, che puoi ritirare in ogni momento da solo: il collegamento per cancellarti è nell’email di conferma e in fondo a ogni email delle notizie. Puoi anche scriverci una riga a <a class="link" href="mailto:segreteria@larosadoro.org">segreteria@larosadoro.org</a>.</p>
+<p>Puoi chiedere le notizie della Fondazione dal riquadro «Restiamo in contatto», che trovi prima del piede di ogni pagina, con il pulsante che compare dopo aver mandato una dedica nel giardino dei ricordi, oppure spuntando la casella nel modulo dei Contatti, in quello dei progetti, in quello del calendario delle semine o in quello per donare a Lux, su <a class="link" href="https://lux.larosadoro.org/" rel="noopener">lux.larosadoro.org</a>. Dal riquadro e dal pulsante del giardino ci arriva soltanto il tuo indirizzo di posta elettronica, con la pagina da cui ti iscrivi. Da Lux ci arriva soltanto l’indirizzo, e solo dopo che la donazione è andata a buon fine. Le notizie raccontano le attività della Fondazione e non ti chiedono di donare. Ti mandiamo un’email per confermare che l’indirizzo è tuo, e ti scriviamo soltanto dopo la conferma. Insieme al consenso conserviamo la data della conferma e la versione del testo che hai accettato. La base giuridica è il tuo consenso, che puoi ritirare in ogni momento da solo: il collegamento per cancellarti è nell’email di conferma e in fondo a ogni email delle notizie. Puoi anche scriverci una riga a <a class="link" href="mailto:segreteria@larosadoro.org">segreteria@larosadoro.org</a>.</p>
+
+<h3 id="calendario">Quando chiedi il calendario delle semine</h3>
+<p>Dalla pagina del <a class="link" href="{→calendario-delle-semine}">calendario delle semine</a> ci arriva soltanto il tuo indirizzo di posta elettronica, con l’anno del calendario che chiedi. Lo usiamo per mandarti subito il calendario e poi, ogni anno a dicembre, quello nuovo. L’indirizzo finisce nel foglio di lavoro della Fondazione, che vedono soltanto le persone incaricate. La base giuridica è la tua richiesta. Puoi smettere quando vuoi, da solo, con il collegamento che trovi in ogni email del calendario, oppure scrivendo una riga a <a class="link" href="mailto:segreteria@larosadoro.org">segreteria@larosadoro.org</a>. Conserviamo l’indirizzo finché ricevi il calendario; quando smetti, teniamo soltanto la riga che dice che hai smesso, per non scriverti più. Le notizie della Fondazione le ricevi solo se spunti anche la loro casella: allora vale quello che è scritto in «Quando chiedi le notizie».</p>
 
 <h3>Quando ci presenti un progetto</h3>
 <p>Dal modulo <a class="link" href="{→progetti/presenta-il-tuo-progetto}">Presentaci il tuo progetto</a> ci arrivano il nome del progetto, a che punto è e che cosa fa, ciò di cui ha bisogno e il collegamento a un documento, se ce lo lasci, insieme al tuo nome, all'ente o al gruppo che indichi e al tuo indirizzo di posta elettronica. Tutto arriva nel foglio di lavoro della Fondazione, che vedono soltanto le persone incaricate. Li usiamo solo per leggere la proposta, valutarla e risponderti. La base giuridica è la tua richiesta di valutare il progetto. Li conserviamo per la durata della valutazione e fino a tre anni dalla nostra risposta; se il progetto entra tra quelli sostenuti, per la durata del rapporto. Non inserire nella proposta dati di altre persone senza il loro consenso.</p>
@@ -2187,3 +2190,23 @@ TESTI["cerca"] = dict(
 """)
 TITOLI["cerca"] = "Cerca nel sito"
 DESCRIZIONI["cerca"] = "Cerca nelle pagine del sito della Fondazione La Rosa d’Oro: lasciti e testamento, donazioni in memoria, funerali, fondi e progetti."
+
+# ------------------------------------------------------------ il calendario delle semine (Dacia ed Elias, 9.12.2026)
+# BOZZA PROVVISORIA DI CLAUDE (9.12): le righe della pagina le scrive Dacia. Si riceve lasciando l’email ({modulo-calendario},
+# in costruisci.py), le notizie solo con la casella a parte; {calendario} è l’anno (CALENDARIO in costruisci.py).
+# Mai nominare qui altri calendari né il corso di biodinamica.
+TESTI["calendario-delle-semine"] = dict(
+    sotto="Il ritmo della Luna per l’orto, il giardino e i campi, un mese per pagina. Te lo mandiamo gratis per email.",
+    corpo="""
+<p>Il calendario delle semine {calendario} della Fondazione La Rosa d’Oro segue la Luna nel suo giro davanti alle costellazioni. Per ogni giorno dice quali ore sono di radici, di foglie, di fiori o di frutti, quali è meglio lasciar passare senza lavori e quando è il tempo di piantagione: le indicazioni con cui chi coltiva con il metodo biodinamico sceglie quando seminare, trapiantare, curare e raccogliere.</p>
+<figure class="anteprime">
+<img src="{img:calendario/copertina.jpg}" width="480" height="679" loading="lazy" alt="La copertina del calendario delle semine {calendario}">
+<img src="{img:calendario/aprile.jpg}" width="480" height="679" loading="lazy" alt="La pagina di aprile: una striscia per ogni giorno, colorata secondo le ore di radici, foglie, fiori e frutti">
+<figcaption>La copertina e la pagina di aprile</figcaption>
+</figure>
+<p>Un mese per pagina, da sfogliare sullo schermo o da stampare a casa. È gratuito: lascia qui la tua email e te lo mandiamo subito. Ogni anno, a dicembre, ti arriva quello nuovo.</p>
+{modulo-calendario}
+""")
+TITOLI["calendario-delle-semine"] = "Calendario delle semine {calendario}: biodinamico e gratuito"
+DESCRIZIONI["calendario-delle-semine"] = ("Il calendario biodinamico delle semine {calendario}: le ore di radici, foglie, fiori e frutti giorno per giorno, "
+    "un mese per pagina. Gratis per email.")

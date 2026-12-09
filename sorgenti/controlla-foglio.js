@@ -185,7 +185,7 @@ function emailGrezza(raw) {
 const COLORI = ['#FAF6EE', '#1C1C1C', '#B88F3D', '#8D6E2A', '#7A1F2F'];     // REGOLE-DI-QUALITA, punto 4
 
 /* la versione HTML di un’email: porta gli stessi collegamenti del testo, con le regole del sito. Con un’etichetta,
-   il collegamento ?parametro= è un pulsante, con sotto l’indirizzo scritto per intero; senza, è un collegamento
+   il collegamento ?parametro= (o l’indirizzo intero, se parametro comincia con https://) è un pulsante, con sotto l’indirizzo scritto per intero; senza, è un collegamento
    discreto. Tutti i collegamenti portano al sito o alla segreteria */
 function controllaHtml(html, testo, parametro, etichetta) {
   assert.ok(typeof html === 'string' && html.startsWith('<!doctype html>') && html.includes('<html lang="it">'), String(html).slice(0, 120));
@@ -195,8 +195,8 @@ function controllaHtml(html, testo, parametro, etichetta) {
   for (const href of html.match(/href="[^"]*"/g) || []) {
     assert.ok(/^href="(https:\/\/(larosadoro\.org|eliasminotti\.github\.io\/rosadoro)\/|mailto:segreteria@larosadoro\.org")/.test(href), href);
   }
-  const principale = indirizzi.find(i => i.includes('?' + parametro + '='));
-  assert.ok(principale, 'nel testo manca ?' + parametro + '=');
+  const principale = parametro.startsWith('https://') ? indirizzi.find(i => i === parametro) : indirizzi.find(i => i.includes('?' + parametro + '='));
+  assert.ok(principale, 'nel testo manca ' + (parametro.startsWith('https://') ? parametro : '?' + parametro + '='));
   const pulsanti = html.match(/<a [^>]*background:#1C1C1C[^>]*>[^<]*<\/a>/g) || [];
   if (etichetta) {
     assert.strictEqual(pulsanti.length, 1, 'un solo pulsante');
@@ -661,6 +661,100 @@ controllo('l’email della dedica ha anche la versione HTML, con il collegamento
   const ricevuta = email.find(m => m.to === 'carla@example.org');
   controllaHtml(ricevuta.htmlBody, ricevuta.body, 'togli', null);
   assert.ok(!ricevuta.htmlBody.includes('Nonna Lina') && !ricevuta.htmlBody.includes('Ti pensiamo'), 'nell’HTML il nome ricordato o la dedica');
+});
+
+/* ---- il calendario delle semine (Elias, 9.12.2026): chi lascia l’email riceve il PDF, e ogni anno quello nuovo
+        finché non si cancella; le notizie solo con la casella, a parte e non spuntata ---- */
+
+function calendario(altro) {
+  return dalSito(Object.assign({ tipo: 'calendario', anno: '2027', email: 'Orto@Example.org', consenso: CONSENSO,
+    pagina: 'calendario-delle-semine' }, altro));
+}
+const PDF_2027 = PROVA + 'allegati/calendario-delle-semine-2027.pdf';
+
+controllo('chi chiede il calendario riceve un’email con il PDF e il collegamento per non riceverlo più, e nel foglio c’è la riga «calendario»', () => {
+  const { script, schede, email } = nuovoScript({});
+  const risposta = json(script.doPost(calendario()));
+  assert.deepStrictEqual([risposta.success, risposta.calendario, !!risposta.conferma], [true, true, false], JSON.stringify(risposta));
+  const tutte = righe(schede.Contatti);
+  assert.strictEqual(tutte.length, 1);
+  const r = tutte[0];
+  assert.deepStrictEqual([r['Fonte'], r['Pagina'], r['Richiesta'], r['Email'], r['Messaggio'], r['Consenso alle notizie'], r['Testo del consenso'], r['Stato']],
+                         ['Sito', 'calendario-delle-semine', 'calendario', 'orto@example.org', 'Calendario delle semine 2027', 'no', '', 'mandato']);
+  assert.ok(r['Per cancellarsi'].startsWith(PROVA + 'contatti/?cancella='), r['Per cancellarsi']);
+  assert.strictEqual(email.length, 1, 'una sola email, a chi lo chiede: niente avviso alla segreteria');
+  const m = email[0];
+  assert.strictEqual(m.to, 'orto@example.org');
+  assert.strictEqual(m.subject, 'Il calendario delle semine 2027');
+  assert.ok(m.body.includes(PDF_2027), m.body);
+  assert.ok(m.body.includes(r['Per cancellarsi']), 'nell’email manca il collegamento per non ricevere più il calendario');
+  assert.ok(!m.body.includes('?conferma='), 'senza la casella delle notizie niente conferma');
+  controllaHtml(m.htmlBody, m.body, PDF_2027, 'Scarica il calendario');
+});
+
+controllo('con la casella delle notizie la stessa email chiede anche la conferma, e la riga ha il consenso', () => {
+  const { script, schede, email } = nuovoScript({});
+  const risposta = json(script.doPost(calendario({ notizie: 'si' })));
+  assert.deepStrictEqual([risposta.success, risposta.conferma], [true, true]);
+  const r = righe(schede.Contatti)[0];
+  assert.deepStrictEqual([r['Richiesta'], r['Consenso alle notizie'], r['Testo del consenso'], r['Stato']], ['calendario', 'sì', CONSENSO, 'mandato']);
+  assert.strictEqual(email.length, 1, 'una sola email, non due');
+  const conferma = codiceDa(email[0].body, 'conferma');
+  controllaHtml(email[0].htmlBody, email[0].body, PDF_2027, 'Scarica il calendario');
+  assert.strictEqual(json(script.doGet({ parameter: { conferma } })).success, true);
+  const dopo = righe(schede.Contatti)[0];
+  assert.ok(data(dopo['Email confermata il']), 'la conferma segna la data');
+  assert.strictEqual(dopo['Stato'], 'mandato');
+});
+
+controllo('il calendario chiesto di nuovo entro tre giorni non riparte, ma la richiesta si scrive', () => {
+  const { script, schede, email } = nuovoScript({});
+  script.doPost(calendario());
+  const risposta = json(script.doPost(calendario({ notizie: 'si' })));
+  assert.deepStrictEqual([risposta.success, risposta.gia], [true, true], JSON.stringify(risposta));
+  assert.strictEqual(righe(schede.Contatti).length, 2);
+  const seconde = email.filter(m => m.to === 'orto@example.org');
+  assert.strictEqual(seconde.length, 2, 'la seconda volta parte solo la conferma delle notizie');
+  assert.strictEqual(seconde[1].subject, 'Conferma la tua email per le notizie della Fondazione');
+  assert.ok(!seconde[1].body.includes(PDF_2027));
+});
+
+controllo('il calendario di un anno che non c’è, o un’email incompleta, non fa partire niente', () => {
+  const { script, schede, email } = nuovoScript({});
+  const anno = new Date().getFullYear();
+  for (const [altro, errore] of [[{ anno: '1999' }, 'campi'], [{ anno: String(anno + 3) }, 'campi'], [{ anno: '2027<b>' }, 'campi'],
+                                 [{ email: 'orto@' }, 'email']]) {
+    const risposta = json(script.doPost(calendario(altro)));
+    assert.deepStrictEqual([risposta.success, risposta.error, risposta.calendario], [false, errore, true], JSON.stringify(altro));
+  }
+  assert.strictEqual(righe(schede.Contatti).length, 0);
+  assert.strictEqual(email.length, 0);
+});
+
+controllo('se Cloudflare non risponde il calendario non parte e la pagina propone di scriverci', () => {
+  const { script, schede, email } = nuovoScript({ TURNSTILE_SEGRETO }, { cloudflare: () => null });
+  const risposta = json(script.doPost(calendario({ _turnstile: 'risposta' })));
+  assert.deepStrictEqual([risposta.success, risposta.error, risposta.calendario], [false, 'controllo', true]);
+  assert.strictEqual(righe(schede.Contatti).length, 0);
+  assert.strictEqual(email.length, 0);
+});
+
+controllo('«Cancellami» dall’email del calendario lo ferma anche senza le notizie, e lo dice', () => {
+  const { script, schede, email } = nuovoScript({});
+  script.doPost(calendario());
+  const cancella = codiceDa(email[0].body, 'cancella');
+  const esito = json(script.doGet({ parameter: { cancella } }));
+  assert.strictEqual(esito.success, true);
+  assert.ok(esito.testo.includes('calendario'), esito.testo);
+  const r = righe(schede.Contatti)[0];
+  assert.deepStrictEqual([r['Consenso alle notizie'], r['Stato']], ['no', 'cancellato']);
+  assert.ok(data(r['Consenso ritirato il']), 'la data della cancellazione');
+});
+
+controllo('senza JavaScript la richiesta del calendario risponde con una pagina', () => {
+  const { script } = nuovoScript({});
+  const pagina = script.rispondi(false, { success: true, calendario: true });
+  assert.ok(pagina.html.includes('calendario') && pagina.html.includes('posta indesiderata'), pagina.html.slice(0, 300));
 });
 
 /* ---- la protezione dai programmi automatici (Elias, 22.10): spam e sospetti vanno nella scheda «Spam»,

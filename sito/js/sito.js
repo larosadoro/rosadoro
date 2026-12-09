@@ -702,6 +702,63 @@ function daCollegamento(riquadro, parametro, foglio, indirizzo, seNonRiesce, qua
   });
 })();
 
+/* ---- 6a. il calendario delle semine (Dacia ed Elias, 9.12.2026): basta l’email, e lo script del foglio manda subito
+        l’email con il calendario; le notizie solo con la casella a parte. Se qualcosa va storto, resta l’indirizzo di
+        posta. Senza questo codice il modulo parte lo stesso ---- */
+(function () {
+  'use strict';
+  var modulo = document.getElementById('modulo-calendario');
+  if (!modulo || !window.fetch || !window.FormData || !window.Promise) return;
+  var protetto = protezione(modulo);
+  var campi = modulo.querySelector('.campi');
+  var esito = modulo.querySelector('.esito');
+  var invia = modulo.querySelector('.invia');
+  var etichetta = invia.textContent;
+  var indirizzo = modulo.getAttribute('data-indirizzo');
+  var anno = modulo.elements.anno.value;
+  modulo.elements._sito.value = RADICE;
+  function comeEmail() {
+    var el = modulo.elements;
+    return { oggetto: 'Calendario delle semine ' + anno,
+             testo: 'Vorrei ricevere il calendario delle semine ' + anno + ' a questo indirizzo: ' + el.email.value.trim() + '.' +
+               (el.notizie.checked ? '\n\nVorrei ricevere anche le notizie della Fondazione per email.' : '') };
+  }
+
+  modulo.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (invia.disabled) return;
+    invia.disabled = true;
+    invia.textContent = 'Un momento…';
+    esito.hidden = true;
+    mandaAlFoglio(modulo, protetto, modulo.action)
+      .then(function (risposta) {
+        if (risposta && risposta.error === 'controllo') { dallaPosta(modulo, indirizzo, comeEmail); return; }
+        if (risposta && risposta.error === 'email') {
+          scriviEsito(esito, 'Controlla la tua email: l’indirizzo non sembra completo.', true);
+          return;
+        }
+        if (!risposta || !risposta.success) throw new Error('non arrivato');
+        modulo.reset();
+        campi.hidden = true;
+        var notizie = risposta.conferma ? ' Per le notizie ti abbiamo mandato un’email: aprila e tocca «Confermo».' : '';
+        scriviEsito(esito, risposta.gia
+          ? 'Il calendario te l’abbiamo già mandato nei giorni scorsi. Cercalo nella tua posta con l’oggetto «Il calendario delle semine ' + anno +
+            '»; se non lo trovi, guarda nella posta indesiderata.' + notizie
+          : 'Grazie. Ti abbiamo mandato il calendario per email.' +
+            (risposta.conferma ? ' Nella stessa email trovi il collegamento per confermare che vuoi anche le notizie.' : '') +
+            seNonLaVedi(indirizzo));
+        esito.focus({ preventScroll: true });
+      })
+      .catch(function () {
+        scriviEsito(esito, 'Il calendario non è partito. Riprova tra poco, oppure scrivici a', true, indirizzo);
+      })
+      .then(function () {
+        invia.disabled = false;
+        invia.textContent = etichetta;
+      });
+  });
+})();
+
 /* ---- 6b. il biglietto dei regali solidali (pagina «Regali solidali», dentro Dona; Elias, 6.11.2026) e la pergamena delle
         bomboniere solidali e dei funerali (7.11.2026): si sceglie l'occasione, l'immagine, i nomi e due righe, e il browser
         disegna il cartoncino in un canvas, con le proporzioni dei fogli A. Il biglietto si scarica in PDF A5 orizzontale, la

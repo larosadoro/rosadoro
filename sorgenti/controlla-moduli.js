@@ -369,6 +369,81 @@ controllo('il modulo «Presentaci il tuo progetto» manda i campi giusti e dice 
   } finally { await p.chiudi(); }
 });
 
+/* ---- il calendario delle semine (Elias, 9.12.2026): si riceve lasciando l’email, le notizie solo con la casella ---- */
+
+const CALENDARIO = 'calendario-delle-semine/index.html';
+
+controllo('il calendario delle semine: il modulo manda l’email e l’anno, le notizie solo con la casella, e dice di guardare la posta', async () => {
+  for (const notizie of [false, true]) {
+    const p = await apri(CALENDARIO, { foglio: () => ({ success: true, calendario: true, conferma: notizie }) });
+    try {
+      assert.strictEqual(await p.page.isChecked('#mcal-notizie'), false, 'la casella delle notizie parte non spuntata');
+      await p.page.fill('#mcal-posta', 'orto@example.org');
+      if (notizie) await p.page.check('#mcal-notizie');
+      await p.page.click('#modulo-calendario .invia');
+      const esito = await esitoDi(p.page, '#modulo-calendario');
+      assert.strictEqual(p.allo.length, 1, 'richieste allo script: ' + p.allo.length);
+      const c = p.allo[0].campi;
+      assert.deepStrictEqual([c.tipo, c.anno, c.email, c.consenso, c.pagina, c._sito, c._js, c.sito_web],
+        ['calendario', '2027', 'orto@example.org', CONSENSO, 'calendario-delle-semine', ORIGINE, '1', '']);
+      assert.strictEqual(c.notizie, notizie ? 'si' : undefined);
+      assert.ok(esito.startsWith('Grazie. Ti abbiamo mandato il calendario per email.') && esito.includes('posta indesiderata'), esito);
+      assert.strictEqual(esito.includes('confermare'), notizie, esito);
+      assert.ok(await p.page.locator('#modulo-calendario .campi').isHidden(), 'i campi dovevano sparire');
+      assert.deepStrictEqual(p.errori, []);
+    } finally { await p.chiudi(); }
+  }
+});
+
+controllo('il calendario delle semine: chiesto di nuovo lo dice, con l’email incompleta lo dice, e se lo script non risponde dà l’indirizzo', async () => {
+  const prove = [
+    [{ success: true, calendario: true, gia: true }, e => e.startsWith('Il calendario te l’abbiamo già mandato nei giorni scorsi.') && e.includes('posta indesiderata')],
+    [{ success: false, error: 'email', calendario: true }, e => e === 'Controlla la tua email: l’indirizzo non sembra completo.'],
+    [null, e => e === 'Il calendario non è partito. Riprova tra poco, oppure scrivici a ' + SEGRETERIA + '.']
+  ];
+  for (const [risposta, giusto] of prove) {
+    const p = await apri(CALENDARIO, { foglio: () => risposta });
+    try {
+      await p.page.fill('#mcal-posta', 'orto@example.org');
+      await p.page.click('#modulo-calendario .invia');
+      const esito = await esitoDi(p.page, '#modulo-calendario');
+      assert.ok(giusto(esito), esito);
+    } finally { await p.chiudi(); }
+  }
+});
+
+controllo('il calendario delle semine: se lo script dice che manca Turnstile, compare il riquadro per chiederlo dalla propria posta', async () => {
+  const p = await apri(CALENDARIO, { turnstile: 'passa', foglio: () => ({ success: false, error: 'controllo', calendario: true }) });
+  try {
+    await p.page.fill('#mcal-posta', 'orto@example.org');
+    await p.page.click('#modulo-calendario .invia');
+    const r = await dallaPosta(p.page, '#modulo-calendario');
+    assert.strictEqual(p.allo[0].campi._turnstile, 'risposta-1-0');
+    assert.strictEqual(r.gmail.oggetto, 'Calendario delle semine 2027');
+    assert.ok(r.gmail.corpo.includes('orto@example.org'), r.gmail.corpo);
+  } finally { await p.chiudi(); }
+});
+
+controllo('il calendario delle semine sul telefono: il modulo sta nello schermo e il testo è ad almeno 17 px', async () => {
+  for (const schermo of [{ width: 320, height: 640 }, { width: 375, height: 740 }]) {
+    const p = await apri(CALENDARIO, { schermo });
+    try {
+      const m = await p.page.evaluate(() => {
+        const f = document.getElementById('modulo-calendario').getBoundingClientRect();
+        const b = document.querySelector('#modulo-calendario .invia').getBoundingClientRect();
+        const corpi = Array.from(document.querySelectorAll('main p, #modulo-calendario label.consenso'))   /* le etichette dei campi sono in maiuscoletto, come in tutti i moduli */
+          .filter(e => e.offsetParent && e.textContent.trim()).map(e => parseFloat(getComputedStyle(e).fontSize));
+        return { sinistra: f.left, destra: f.right, pulsante: b.right, largo: document.documentElement.scrollWidth, corpi };
+      });
+      const w = schermo.width + ' px: ';
+      assert.ok(m.sinistra >= 0 && m.destra <= schermo.width, w + 'il modulo esce dallo schermo');
+      assert.ok(m.pulsante <= schermo.width, w + 'il pulsante esce dallo schermo');
+      assert.ok(m.largo <= schermo.width, w + 'la pagina si allarga a ' + m.largo);
+      assert.ok(m.corpi.length >= 3 && m.corpi.every(c => c >= 17), w + 'testo sotto i 17 px: ' + m.corpi.join(', '));
+    } finally { await p.chiudi(); }
+  }
+});
+
 const GIARDINO = 'in-memoria/giardino-dei-ricordi/index.html';
 
 async function scegliImmagine(page) {
@@ -743,7 +818,7 @@ controllo('senza ?conferma=, ?cancella= o ?togli= i riquadri restano nascosti', 
 
 const PAGINE_CON_MODULI = [['contatti/index.html', ['#modulo-contatti', '#modulo-notizie']], [GIARDINO, ['#modulo-dedica', '#modulo-invito', '#modulo-notizie']],
   ['progetti/presenta-il-tuo-progetto/index.html', ['#modulo-progetto', '#modulo-notizie']], ['index.html', ['#modulo-notizie']],
-  ['dona/grazie/index.html', ['#modulo-notizie']]];
+  ['dona/grazie/index.html', ['#modulo-notizie']], ['calendario-delle-semine/index.html', ['#modulo-calendario', '#modulo-notizie']]];
 
 controllo('ogni modulo ha il campo trappola «sito_web»: vuoto, invisibile, fuori dal giro del tasto Tab', async () => {
   for (const [percorso, moduli] of PAGINE_CON_MODULI) {
@@ -982,7 +1057,7 @@ controllo('con Turnstile: il riquadro delle notizie e il modulo dei progetti man
 });
 
 controllo('aprendo le pagine con i moduli nessuna richiesta esce dal sito, e il JavaScript non dà errori', async () => {
-  for (const percorso of ['index.html', 'contatti/index.html', GIARDINO, 'progetti/presenta-il-tuo-progetto/index.html', 'dona/index.html']) {
+  for (const percorso of ['index.html', 'contatti/index.html', GIARDINO, 'progetti/presenta-il-tuo-progetto/index.html', 'dona/index.html', 'calendario-delle-semine/index.html']) {
     const p = await apri(percorso, { dediche: { versione: 'x', dediche: [] } });
     try {
       await p.page.waitForLoadState('networkidle');

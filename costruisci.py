@@ -99,6 +99,12 @@ NATALE = True                             # la stagione del regalo di Natale nel
                                           # online tutto l’anno (Elias, 6.11.2026). True da novembre all’Epifania: la pagina, il suo titolo per
                                           # Google e il biglietto parlano di Natale ({se-natale}…{/se-natale}). False il resto dell’anno: la pagina
                                           # parla degli altri doni per un’occasione e dice che il regalo di Natale torna a novembre ({senza-natale}).
+CALENDARIO = "2027"                       # il calendario delle semine che la pagina calendario-delle-semine manda a chi lascia l’email
+                                          # (Dacia ed Elias, 9.12.2026: da sfogliare, si riceve lasciando l’email, le notizie solo con la
+                                          # casella a parte). È l’anno del PDF sito/allegati/calendario-delle-semine-<anno>.pdf, che
+                                          # l’email dello script del foglio mette nel pulsante «Scarica il calendario»: lo script accetta
+                                          # quest’anno e il prossimo. Il calendario si rifà ogni anno, a novembre, con il codice in
+                                          # /mnt/project-files/calendario-biodinamico/codice/ (LEGGIMI.txt).
 SENZA_MISURA = ("in-memoria/giardino-dei-ricordi",)   # le pagine dove Google Analytics non parte mai, neppure con il consenso,
                                           # e il banner non compare da sé: il giardino è un luogo di lutto, e resta fuori anche dai motori
 
@@ -279,6 +285,10 @@ SERVIZIO = [
     # la ricerca nel sito (Dacia ed Elias, 14.11.2026): ci porta la lente in alto, e sul telefono la prima voce del menu
     # La testata è bassa (breve), così il campo per scrivere si vede subito, anche sul telefono
     dict(cartella="cerca", voce="Cerca", titolo="Cerca nel sito", occhiello="La Fondazione", hero="avorio", dove="", breve=True),
+    # il calendario delle semine (Dacia ed Elias, 9.12.2026): gratis, si riceve lasciando l’email ({modulo-calendario});
+    # fuori dai menu finché non si decide da dove portarci
+    dict(cartella="calendario-delle-semine", voce="Calendario delle semine", titolo="Calendario delle semine " + CALENDARIO,
+         occhiello="La terra", hero="avorio", dove=""),
 ]
 # «Lavora con noi» per ora rimanda ai Progetti da avviare
 BARRA = [("Chi siamo", "chi-siamo"), ("News", "news"), ("Dona ora", "dona"), ("5 per mille", "cinque-per-mille"), ("Lavora con noi", "lavora-con-noi")]   # cinque voci, Dona ora al centro (Elias, 16.9)
@@ -664,6 +674,8 @@ def gettoni(html, da):
         html = html.replace("{modulo-contatti}", modulo_contatti(da))
     if "{modulo-progetto}" in html:
         html = html.replace("{modulo-progetto}", modulo_progetto(da))
+    if "{modulo-calendario}" in html:
+        html = html.replace("{modulo-calendario}", modulo_calendario(da))
     if "{notizie}" in html:                    # il riquadro delle notizie dentro il testo: allora la fascia prima del piede non c'è
         html = html.replace("{notizie}", riquadro_notizie(da, nel_testo=True))
     if "{invito-notizie}" in html:
@@ -698,8 +710,10 @@ def secondo_stripe(testo):
     return testo.replace("{stripe}", sfuggi(STRIPE + SEGNO_SITO) if STRIPE else "")
 
 def secondo_natale(testo):
-    """con NATALE resta ciò che sta tra {se-natale} e {/se-natale}, senza resta ciò che sta tra {senza-natale} e {/senza-natale}"""
+    """con NATALE resta ciò che sta tra {se-natale} e {/se-natale}, senza resta ciò che sta tra {senza-natale} e {/senza-natale}.
+    Anche {calendario}, l’anno del calendario delle semine (CALENDARIO), cambia con la stagione: vale nel testo, nel titolo e nella descrizione"""
     testo = re.sub(r"\{se-natale\}(.*?)\{/se-natale\}", lambda m: m.group(1) if NATALE else "", testo, flags=re.S)
+    testo = testo.replace("{calendario}", CALENDARIO)
     return re.sub(r"\{senza-natale\}(.*?)\{/senza-natale\}", lambda m: "" if NATALE else m.group(1), testo, flags=re.S)
 
 IMMAGINI_BIGLIETTO = {"candela": ("azione-candela.svg", 200, 240), "albero": ("azione-albero.svg", 200, 240),   # le tavole incise del biglietto
@@ -1033,7 +1047,7 @@ def modulo_foglio(da):
 <p class="esito" role="status" tabindex="-1" hidden></p>
 </div>
 <div class="da-collegamento" id="cancella-notizie" hidden>
-<p>Non vuoi più ricevere le notizie della Fondazione? Tocca «Cancellami» e non ti scriveremo più.</p>
+<p>Non vuoi più ricevere le notizie della Fondazione o il calendario delle semine? Tocca «Cancellami» e non ti scriveremo più.</p>
 <button type="button" class="invia">Cancellami</button>
 <p class="esito" role="status" tabindex="-1" hidden></p>
 </div>
@@ -1100,6 +1114,35 @@ def modulo_progetto(da):
 </div>
 <p class="esito" role="status" tabindex="-1" hidden></p>
 </form>""" % (sfuggi(FOGLIO), ENTE["email"], con_turnstile(), fasi, sfuggi(testo), sfuggi(versione), TRAPPOLA, privacy)
+
+def modulo_calendario(da):
+    """il modulo del calendario delle semine (Dacia ed Elias, 9.12.2026): basta l’email. Va allo stesso script del foglio, che
+    scrive una riga «calendario» nella scheda dei Contatti e manda subito l’email con il pulsante per scaricare il PDF e il
+    collegamento per non riceverlo più; ogni anno, a dicembre, quello nuovo. Le notizie solo con la casella, che parte vuota:
+    il calendario non si dà in cambio dell’iscrizione. Senza FOGLIO resta il pulsante della posta."""
+    privacy = ('<p class="nota">Usiamo la tua email soltanto per mandarti il calendario, ogni anno quello nuovo finché non ci chiedi '
+               'di smettere, e, se spunti la casella, le notizie, come spiega l’<a class="link" href="%s#calendario">informativa sulla '
+               'privacy</a>.</p>' % verso(da, "privacy"))
+    versione, testo = CONSENSO_NOTIZIE
+    if not FOGLIO:
+        return ('<p><a class="vai" href="mailto:%s?subject=%s">Scrivici</a></p>\n%s'
+                % (ENTE["email"], ("Calendario delle semine " + CALENDARIO).replace(" ", "%20"), privacy))
+    return """<form class="modulo" id="modulo-calendario" action="%s" method="post" data-indirizzo="%s"%s>
+<div class="campi">
+<label for="mcal-posta">La tua email</label>
+<input id="mcal-posta" name="email" type="email" autocomplete="email" maxlength="254" pattern="[^@\\s]+@[^@\\s]+\\.[^@\\s]+" required>
+<label class="consenso" for="mcal-notizie"><input id="mcal-notizie" name="notizie" type="checkbox" value="si"> <span>%s</span></label>
+<input type="hidden" name="consenso" value="%s">
+<input type="hidden" name="tipo" value="calendario">
+<input type="hidden" name="anno" value="%s">
+<input type="hidden" name="pagina" value="calendario-delle-semine">
+<input type="hidden" name="_sito" value="">
+%s
+%s
+<button type="submit" class="invia">Mandami il calendario</button>
+</div>
+<p class="esito" role="status" tabindex="-1" hidden></p>
+</form>""" % (sfuggi(FOGLIO), ENTE["email"], con_turnstile(), sfuggi(testo), sfuggi(versione), sfuggi(CALENDARIO), TRAPPOLA, privacy)
 
 def tavola_img(da, nome, alt, classe="tavola"):
     return '<figure class="%s"><img src="%s" alt="%s"><figcaption>Tavola incisa</figcaption></figure>' % (classe, risorsa(da, "img/tavola-%s.svg" % nome), sfuggi(alt))
