@@ -1478,18 +1478,18 @@ FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect
 # trovano le coppie con hreflang. Niente riquadro delle notizie (le notizie le scriviamo in italiano), niente ricerca nel sito.
 # I pagamenti di Stripe partono in inglese (locale=en), con lo stesso segno delle pagine italiane: per Lux sono le stesse donazioni.
 # --------------------------------------------------------------------------
-LINGUE = {"": "en", "chi-siamo": "en/about-us", "progetti/da-sostenere": "en/projects-to-support",
+LINGUE = {"": "en", "chi-siamo": "en/about-us", "progetti/da-sostenere": "en/support-a-project",
           "partnership": "en/partners", "dona": "en/donate"}
 ITALIANO = {en: it for it, en in LINGUE.items()}
 PAGINE_EN = {
     "en": dict(voce="Home", titolo="La Rosa d’Oro", occhiello="", hero="casa", tipo="home", saluto=HOME_EN["saluto"],
                alt_foto="A bunch of ears of wheat tied with a ribbon and a red rose on a dark wooden table, in front of a bookcase"),
     "en/about-us": dict(voce="About us", titolo="About us", occhiello="The Foundation", hero="rosa", tipo="chi-siamo"),
-    "en/projects-to-support": dict(voce="Projects to support", titolo="Projects to support", occhiello="Projects", hero="avorio", tipo="pagina"),
+    "en/support-a-project": dict(voce="Support a project", titolo="Support a project", occhiello="Projects", hero="avorio", tipo="pagina"),
     "en/partners": dict(voce="Partners", titolo="Partners", occhiello="The Foundation", hero="avorio", tipo="pagina"),
     "en/donate": dict(voce="Donate", titolo="Support the Foundation", occhiello="Donations", hero="avorio", tipo="pagina"),
 }
-MENU_EN = ("en/about-us", "en/projects-to-support", "en/partners", "en/donate")
+MENU_EN = ("en/about-us", "en/support-a-project", "en/partners", "en/donate")
 # i dati della Fondazione nel piede delle pagine inglesi: gli stessi del piede italiano, in inglese (controlla.py li verifica)
 ENTE_EN = {
     "forma": "Italian charity (Ente del Terzo Settore)",
@@ -1562,7 +1562,7 @@ def footer_en(da):
 
 def barra_en(da):
     """la barra in basso: sul telefono tre voci, come quella italiana (le classi decidono quali si vedono)"""
-    voci = (("b-news", "en/about-us", "About us"), ("b-dona dona", "en/donate", "Donate"), ("b-cinque-per-mille", "en/projects-to-support", "Projects"))
+    voci = (("b-news", "en/about-us", "About us"), ("b-dona dona", "en/donate", "Donate"), ("b-cinque-per-mille", "en/support-a-project", "Projects"))
     return '<nav class="barra-fissa" aria-label="Main actions">%s</nav>' % "".join(
         '<a class="%s" href="%s">%s</a>' % (classe, verso(da, c), sfuggi(scritta)) for classe, c, scritta in voci)
 
@@ -1603,7 +1603,7 @@ def corpo_home_en(da):
         <p>%s</p>
         <p>The Foundation does not act alone. It is looking for:</p>
         <ul class="stelle">%s</ul>
-        <div class="rimandi"><a class="vai" href="%s">About us</a><a class="vai" href="%s">Projects to support</a></div>
+        <div class="rimandi"><a class="vai" href="%s">About us</a><a class="vai" href="%s">Support a project</a></div>
       </div>
       <figure class="riquadro tavola-dentro"><img src="%s" alt="Three ears of wheat engraved on ivory"><span class="squadra a"></span><span class="squadra b"></span></figure>
     </div></div>
@@ -1618,7 +1618,7 @@ def corpo_home_en(da):
     </div></div>
   </section>
 </main>""" % (sfuggi(HOME_EN["chi_siamo"]), sfuggi(HOME_EN["operato"]), "".join("<li>%s</li>" % sfuggi(v) for v in HOME_EN["cerca"]),
-              verso(da, "en/about-us"), verso(da, "en/projects-to-support"), risorsa(da, "img/tavola-spighe.svg"),
+              verso(da, "en/about-us"), verso(da, "en/support-a-project"), risorsa(da, "img/tavola-spighe.svg"),
               sfuggi(HOME_EN["pagine"]).replace("{email}", email), bottoni)
 
 def fatti_en(da):

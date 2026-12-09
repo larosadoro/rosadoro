@@ -57,10 +57,10 @@ problemi, avvisi = [], []
 EN = "en" + os.sep
 INGLESE_ITALIANO = {os.path.join("en", "index.html"): "index.html",
                     os.path.join("en", "about-us", "index.html"): os.path.join("chi-siamo", "index.html"),
-                    os.path.join("en", "projects-to-support", "index.html"): os.path.join("progetti", "da-sostenere", "index.html"),
+                    os.path.join("en", "support-a-project", "index.html"): os.path.join("progetti", "da-sostenere", "index.html"),
                     os.path.join("en", "partners", "index.html"): os.path.join("partnership", "index.html"),
                     os.path.join("en", "donate", "index.html"): os.path.join("dona", "index.html")}
-PROGETTI_EN = os.path.join("en", "projects-to-support", "index.html")
+PROGETTI_EN = os.path.join("en", "support-a-project", "index.html")
 DONA_EN = os.path.join("en", "donate", "index.html")
 
 
@@ -314,7 +314,7 @@ def controlla_stripe(pagine):
         problemi.append("La pagina delle bomboniere solidali non porta a Stripe con il segno «sito-bomboniera»: %s" % bomboniera)
     for p in PROGETTI_CON_DONO:
         if PROGETTI_EN in pagine and (stripe + SEGNO_PROGETTO + p).replace("?locale=it&", "?locale=en&") not in pagine[PROGETTI_EN].indirizzi:
-            problemi.append("Nei Projects to support manca il pulsante di %s, verso Stripe in inglese con il segno «sito-progetto-%s»" % (p, p))
+            problemi.append("In Support a project manca il pulsante di %s, verso Stripe in inglese con il segno «sito-progetto-%s»" % (p, p))
     if DONA_EN in pagine and atteso.replace("?locale=it&", "?locale=en&") not in pagine[DONA_EN].indirizzi:
         problemi.append("Nella pagina Donate manca il pulsante verso Stripe in inglese: %s" % atteso.replace("?locale=it&", "?locale=en&"))
     dona = os.path.join(SITO, "dona", "index.html")

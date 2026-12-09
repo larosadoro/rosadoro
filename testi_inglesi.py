@@ -40,7 +40,7 @@ TESTI_EN = {}
 
 # ------------------------------------------------------------ About us (Chi siamo)
 TESTI_EN["en/about-us"] = dict(
-    sotto="Beside life, from earth to heaven.",
+    sotto="By your side, from earth to heaven.",
     motto=True,
     corpo="""
 <figure class="logo-grande"><img src="{img:logo.jpg}" alt="The Foundation’s logo: a rose among ears of wheat, in a golden circle" width="720" height="720"></figure>
@@ -88,10 +88,10 @@ TESTI_EN["en/about-us"] = dict(
 <h4>Research and building the future</h4>
 <p>Research into the potential of new medicinal plants and the effects of new forms of care, for example in natural settings and in the landscape; assessing the value of medical care that addresses body, mind and spirit, including through artistic or holistic practices; assessing the social impact of regeneration projects.</p>
 <p>Incubating, supporting and promoting projects by other organisations that share our vision, by providing goods and services. We especially want to support the talent and determination of young people: scholarships and workshops for the ideas of the next generation, to help build the leaders and researchers of the future.</p>
-<p><a class="vai" href="{→en/projects-to-support}">Our projects</a></p>
+<p><a class="vai" href="{→en/support-a-project}">Our projects</a></p>
 </div>
 </div>
-<p><a class="vai" href="{→en/projects-to-support}">Discover the Foundation’s projects, and how you can play your part</a></p>
+<p><a class="vai" href="{→en/support-a-project}">Discover the Foundation’s projects, and how you can play your part</a></p>
 <h3>Our story</h3>
 {foto:ASSISI 2025|The Basilica of San Francesco in Assisi, September 2025|ritratto oro}
 <p>It all began in Assisi, at Michaelmas, on 29 September 2025. A farmer and technician and a doctor found themselves there, talking about the joys and difficulties of their respective fields. They observed that both medicine and agriculture were at a moment of transition, in which much had to be done for the two disciplines to truly work in favour of the human being and for the human being. At the same time, from the needs they gathered from the people they both worked with, a request arose: to build a bridge between past and future, to help projects come to life through the possibility of giving, and to work to promote a dignified end of life. As they walked among the olive trees from the Basilica of San Francesco towards the Porziuncola, the project subtly took shape.</p>
@@ -107,16 +107,16 @@ TESTI_EN["en/about-us"] = dict(
 <p class="citazione unica">Admire the Beautiful, Guard the True, Revere the Noble, Resolve on the Good.</p>
 """)
 
-# ------------------------------------------------------------ Projects to support (Progetti da sostenere)
-TESTI_EN["en/projects-to-support"] = dict(
-    sotto="Projects looking for funds, people and skills, to begin and to last.",
+# ------------------------------------------------------------ Support a project (Progetti da sostenere)
+TESTI_EN["en/support-a-project"] = dict(
+    sotto="The Foundation’s projects and the ones it supports, from start to completion.",
     corpo="""
-<p>Here you will find the projects raising funds to come to life and to continue over time. For each one we say what it does, what it needs and how you can support it: with a donation, a memorial fund, a legacy or, for a business, with a share of sales or profits.</p>
+<p>Here you’ll find projects raising funds to launch and sustain their work. For each one, we share what it does, what it needs, and how you can help—through a donation, a memorial fund or gift in memory, a gift in your will, or, for businesses, a share of sales or profits.</p>
 <p>On this page:</p>
 <ul class="stelle">
 <li><strong><a class="link" href="#la-via-delle-erbe">La Via delle Erbe</a></strong> (The Way of Herbs): a social farm where medicinal plants from East and West are grown biodynamically;</li>
 <li><strong><a class="link" href="#lux">Lux</a></strong>: for a more mindful and aware use of digital technology, social media and artificial intelligence, at every age;</li>
-<li><strong><a class="link" href="#ponte-arcobaleno">Il Ponte Arcobaleno</a></strong> (The Rainbow Bridge): a team of a doctor, holistic therapists and volunteers who accompany people approaching the end of life in their own homes.</li>
+<li><strong><a class="link" href="#ponte-arcobaleno">The Rainbow Bridge</a></strong> (Il Ponte Arcobaleno): a team of a doctor, holistic therapists and volunteers who accompany people approaching the end of life in their own homes.</li>
 </ul>
 <h3 class="progetto" id="la-via-delle-erbe">La Via delle Erbe</h3>
 {foto:LA VIA DELLE ERBE|A green meadow under the sky, with two trees at the top of the hill|cielo}
@@ -177,12 +177,12 @@ TESTI_EN["en/projects-to-support"] = dict(
 <p>Donations to Lux go into a Foundation fund with separate accounts, so that they remain traceable. Every donation lights a symbolic light, with no prizes, rankings or requests to give again. You give through the dedicated website, <a class="link" href="https://lux.larosadoro.org/" rel="noopener" hreflang="it">lux.larosadoro.org</a> (in Italian), where you will find all further information.</p>
 <p><a class="invia" href="https://lux.larosadoro.org/" rel="noopener" hreflang="it">Support Lux</a></p>
 <p>If you are an expert in the field (psychologist, university lecturer, computer scientist, trainer with an interest in social issues), <a class="link" href="mailto:segreteria@larosadoro.org">write to us</a> about a possible collaboration: we are open to conversations and exchanges.</p>
-<h3 class="progetto" id="ponte-arcobaleno">Il Ponte Arcobaleno: end-of-life accompaniment at home</h3>
+<h3 class="progetto" id="ponte-arcobaleno">The Rainbow Bridge: end-of-life care at home</h3>
 {foto:PONTE ARCOBALENO|A double rainbow over the lake, between the mountains|cielo}
 <p><strong>Who it is for.</strong> This project is designed to support and accompany people approaching the end of life who freely choose to live this passage in their own home.</p>
-<p><strong>Aim.</strong> To provide the patient at home with a multidisciplinary team offering help at the end of life, with support for body, soul and spirit. The team is made up of a doctor, holistic therapists and trained volunteers, who are ready to go to the home of the person in the final stages of illness, from the preceding months or weeks up to the moment of passing. Under the project, the Foundation covers the cost of the professionals.</p>
-<p><strong>What the support consists of.</strong> The group looks after the existential, emotional and religious needs of patients and their families as they face the final stage of life. These teams support anyone—believer or non-believer—in finding peace, meaning and a serene and dignified close to their life’s journey.</p>
-<p>The spiritual care teams adapt their approach to each person’s own values, focusing on physical, emotional, social and spiritual suffering. The most common forms of support include:</p>
+<p><strong>Aim.</strong> To bring a multidisciplinary team into the home at the end of life, caring for body, soul, and spirit. The team includes a doctor, holistic therapists, and trained volunteers, visiting people in the final stages of illness—from the months or weeks before death through the moment of passing. Through this project, the Foundation covers the cost of the professionals.</p>
+<p><strong>What the support consists of.</strong> The team cares for the emotional, existential, and spiritual needs of people and their families as they face the end of life. They welcome everyone—of any faith or none—helping each person find peace, meaning, and a calm, dignified close to life.</p>
+<p>The team shapes its approach around each person’s values, easing physical, emotional, social, and spiritual distress. Support often includes:</p>
 <ul>
 <li>Helping patients share their story, the biography of their life, reflect on what gives meaning to their existence and decide how they wish to be remembered.</li>
 <li>Reconciliation and a return to peace with those around them: encouraging conversations aimed at resolving unfinished emotional business.</li>
@@ -199,12 +199,12 @@ TESTI_EN["en/projects-to-support"] = dict(
 <li>Personalising the patient’s space—with meaningful photographs, objects and books, their favourite music, relaxing scents, sacred images or suitable colours and other sacred objects, and cleaning if needed—to create a calm, clean refuge within the walls of home.</li>
 <li>If needed, the team can also take care of the patient’s nourishment, physical but above all of soul and spirit.</li>
 </ul>
-{se-stripe}<p><a class="invia" href="{stripe-progetto:ponte-arcobaleno}" target="_blank" rel="noopener">Support Il Ponte Arcobaleno</a></p>
+{se-stripe}<p><a class="invia" href="{stripe-progetto:ponte-arcobaleno}" target="_blank" rel="noopener">Support the Rainbow Bridge</a></p>
 <p class="nota">You choose the amount, and the donation goes to this project. For a bank transfer use the details on the <a class="link" href="{→en/donate}">Donate</a> page, with the reference “Ponte Arcobaleno”.</p>
 {/se-stripe}{senza-stripe}<p>To support it, give by bank transfer, with the details on the <a class="link" href="{→en/donate}">Donate</a> page and the reference “Ponte Arcobaleno”.</p>
 {/senza-stripe}<div class="invito">
 <p>Would you like to help?</p>
-<p>Il Ponte Arcobaleno is looking for more hands and more hearts to work with it. Are you a doctor, a nurse, a healthcare assistant or a therapist experienced in end-of-life care, or would you like to get involved as a volunteer? Tell us about yourself and <a class="link" href="mailto:segreteria@larosadoro.org">write to us</a>. If you feel you need the right tools before you start, email <a class="link" href="mailto:pontearcobaleno@larosadoro.org">pontearcobaleno@larosadoro.org</a> or see the <a class="link" href="{→eventi-e-formazione/formazione-accompagnamento}" hreflang="it">training page</a> (in Italian).</p>
+<p>The Rainbow Bridge is looking for more hands and more hearts to work with it. Are you a doctor, a nurse, a healthcare assistant or a therapist experienced in end-of-life care, or would you like to get involved as a volunteer? Tell us about yourself and <a class="link" href="mailto:segreteria@larosadoro.org">write to us</a>. If you feel you need the right tools before you start, email <a class="link" href="mailto:pontearcobaleno@larosadoro.org">pontearcobaleno@larosadoro.org</a> or see the <a class="link" href="{→eventi-e-formazione/formazione-accompagnamento}" hreflang="it">training page</a> (in Italian).</p>
 </div>
 <div class="invito">
 <p>Do you need support?</p>
@@ -288,14 +288,14 @@ TESTI_EN["en/donate"] = dict(
 TITOLI_EN = {
     "en": "Fondazione La Rosa d’Oro — an Italian charity in Milan",
     "en/about-us": "About us: the Foundation, its values and its story",
-    "en/projects-to-support": "Projects to support: La Via delle Erbe, Lux, Il Ponte Arcobaleno",
+    "en/support-a-project": "Support a project: La Via delle Erbe, Lux, The Rainbow Bridge",
     "en/partners": "Partners: who we work with",
     "en/donate": "Donate by card, PayPal or bank transfer",
 }
 DESCRIZIONI_EN = {
     "en": "An Italian charity in Milan: tending the land, caring for people and walking beside them at the end of life. Who we are, our projects, how to donate.",
     "en/about-us": "Born from a meeting in Assisi and established in Milan in 2026, the Foundation brings together farming, medicine and care. Our values, story, founders.",
-    "en/projects-to-support": "The Foundation’s projects raising funds: the medicinal plants of La Via delle Erbe, Lux for the digital world, Il Ponte Arcobaleno at the end of life.",
+    "en/support-a-project": "The Foundation’s projects raising funds: the medicinal plants of La Via delle Erbe, Lux for the digital world, The Rainbow Bridge at the end of life.",
     "en/partners": "Who Fondazione La Rosa d’Oro works with: Orizzonti Celesti in Switzerland, Libellule nel cuore, notary Fabio Franco, Quietude®.",
     "en/donate": "Give to Fondazione La Rosa d’Oro by card, PayPal or bank transfer, once or every month. Tax relief in Italy, and giving from Switzerland.",
 }
