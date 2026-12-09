@@ -14,6 +14,7 @@ header in cinquanta file, e una modifica al menu va fatta una volta sola, qui.
 """
 import os, re, shutil, datetime, subprocess, hashlib, base64
 from testi_pagine import TESTI, DESCRIZIONI, TITOLI, NOTIZIE, BIGLIETTO, PERGAMENA, PULSANTE_NATALE
+from testi_inglesi import HOME_EN, TESTI_EN, TITOLI_EN, DESCRIZIONI_EN   # le pagine in inglese (8.12.2026)
 import json
 from html import unescape
 
@@ -432,6 +433,13 @@ def header(da, pagina):
     secondari_telefono = (cerca_telefono + '<li class="solo-telefono"><a href="%s">Chi siamo</a></li>' % verso(da, "chi-siamo") + secondari
                           + '<li class="solo-telefono"><a href="%s">Lavora con noi</a></li>' % verso(da, "lavora-con-noi"))
     secondari += cerca
+    # il sito in inglese (Dacia ed Elias, 8.12.2026): la parola «English» in fondo alla riga in alto, dopo «Cerca»; sul telefono
+    # «EN» accanto a «Menu», e sotto i 375 px, dove non sta, dentro il menu. Porta alla stessa pagina in inglese, se c’è, o alla
+    # home inglese (LINGUE)
+    inglese = verso(da, LINGUE.get(da, "en"))
+    secondari += '<li><a class="lingua" href="%s" hreflang="en" lang="en">English</a></li>' % inglese
+    secondari_telefono += '<li class="solo-stretto"><a href="%s" hreflang="en" lang="en">English</a></li>' % inglese
+    en_telefono = '<a class="lingua-tel" href="%s" hreflang="en" lang="en" aria-label="English">EN</a>' % inglese
     # Lux, il progetto della Fondazione per il digitale: in alto a sinistra, in diagonale con «Per professionisti»;
     # sul telefono, dove la riga in alto non c'è, chiude il menu (Elias, 11.10)
     lux = ('<a class="lux" href="%s"><span class="lux-nome">Lux</span> <span class="lux-riga">per un uso consapevole del digitale</span></a>'
@@ -442,13 +450,14 @@ def header(da, pagina):
   <div class="testa-alta"><div class="pagina">%s<nav aria-label="Menu secondario"><ul class="menu-sec">%s</ul></nav></div></div>
   <div class="testa-bassa"><div class="pagina">
     %s
+    %s
     <button class="apri-menu" type="button" aria-expanded="false" aria-controls="menu-principale">Menu</button>
     <nav id="menu-principale" class="menu" aria-label="Menu principale">
       <ul>%s</ul>
       <ul class="menu-sec-mobile">%s</ul>
     </nav>
   </div></div>
-</header>""" % (" a-due-righe" if TESTATA_CENTRATA else "", lux, secondari, logo(da), "".join(voci), secondari_telefono)
+</header>""" % (" a-due-righe" if TESTATA_CENTRATA else "", lux, secondari, logo(da), en_telefono, "".join(voci), secondari_telefono)
 
 def barra(da):
     # ogni voce porta la sua classe, così sul telefono il foglio di stile può tenerne tre su una riga (Elias, 11.10):
@@ -562,11 +571,11 @@ def footer(da, fascia=True):
 # --------------------------------------------------------------------------
 # le hero
 # --------------------------------------------------------------------------
-def lastra_foto(da):
+def lastra_foto(da, alt="Un mazzo di spighe legato da un nastro e una rosa rossa su un tavolo di legno scuro, davanti a una libreria"):
     """la fotografia della home (spighe e rosa sul tavolo), se c'è; altrimenti l'emblema e il posto segnato"""
     if os.path.exists(os.path.join(USCITA, "img", "foto", "tavolo-spighe-rosa.jpg")):
-        return ('<img src="%s" alt="Un mazzo di spighe legato da un nastro e una rosa rossa su un tavolo di legno scuro, davanti a una libreria" width="1024" height="1024" fetchpriority="high">'
-                % risorsa(da, "img/foto/tavolo-spighe-rosa.jpg"))
+        return ('<img src="%s" alt="%s" width="1024" height="1024" fetchpriority="high">'
+                % (risorsa(da, "img/foto/tavolo-spighe-rosa.jpg"), sfuggi(alt)))
     return emblema() + '<span class="didascalia">La fotografia entra qui</span>'
 
 # le palline dell’abete del pulsante di Natale: le dodici del biglietto (azione-abete.svg, Elias 9.11), più grandi perché si vedano
@@ -597,6 +606,8 @@ def hero(da, p, sotto, classe_sotto="sotto"):
     occhiello = '<p class="occhiello">%s</p>' % sfuggi(p["occhiello"])
     if tipo == "casa":                             # la home saluta (Dacia ed Elias, 3.10): un «Benvenuti» discreto al posto della riga istituzionale, senza punto (Dacia, 31.10)
         occhiello = pulsante_natale(da) + '<p class="saluto">Benvenuti</p>'   # da novembre all’Epifania, prima il pulsante di Natale
+        if p.get("saluto"):                        # la home inglese: «Welcome», senza il pulsante di Natale, che porta a una pagina italiana
+            occhiello = '<p class="saluto">%s</p>' % sfuggi(p["saluto"])
     fonte = ('<p class="fonte">%s</p>' % sfuggi(p["art"])) if p.get("art") else ""
     testo = '%s%s<h1>%s</h1><hr class="filo"><p class="%s">%s</p>' % (occhiello, fonte, sfuggi(p["titolo"]), classe_sotto, sotto)
     if tipo == "avorio":
@@ -624,7 +635,7 @@ def hero(da, p, sotto, classe_sotto="sotto"):
       </div>
     </div>
   </div>
-</section>""" % (testo, lastra_foto(da))
+</section>""" % (testo, lastra_foto(da, p["alt_foto"]) if p.get("alt_foto") else lastra_foto(da))
     raise ValueError("hero sconosciuta: " + tipo)
 
 # --------------------------------------------------------------------------
@@ -1392,7 +1403,7 @@ def pagina_html(da, p, extra_head=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s</title>
 <meta name="description" content="%s">
-<link rel="canonical" href="%s">
+<link rel="canonical" href="%s">%s
 <meta name="theme-color" content="#FAF6EE">
 <meta property="og:title" content="%s">
 <meta property="og:description" content="%s">
@@ -1418,7 +1429,8 @@ def pagina_html(da, p, extra_head=""):
 <script src="%s"></script>
 </body>
 </html>
-""" % (sfuggi(politica), extra_head, sfuggi(scheda), sfuggi(descrizione), url, sfuggi(scheda), sfuggi(descrizione), url, sfuggi(ENTE["nome"]), DOMINIO,
+""" % (sfuggi(politica), extra_head, sfuggi(scheda), sfuggi(descrizione), url, alternative(da) if p["tipo"] != "404" else "",
+       sfuggi(scheda), sfuggi(descrizione), url, sfuggi(ENTE["nome"]), DOMINIO,
        robots, dati,
        risorsa(da, "img/favicon.svg"), risorsa(da, "css/stile.css"), classe_body,
        banner_cookie(da), SPRITE, header(da, p), hero(da, p, sotto, classe_sotto), corpo, footer(da, 'id="modulo-notizie"' not in corpo), barra(da), risorsa(da, "js/sito.js"))
@@ -1458,6 +1470,245 @@ def briciole(da, p):
     }, ensure_ascii=False)
 
 FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#FAF6EE"/><g fill="none" stroke="#8D6E2A" stroke-width="7" stroke-linecap="round"><circle cx="100" cy="100" r="12"/><path d="M100 70c17-11 36-3 38 16s-15 33-38 30"/><path d="M100 130c-17 11-36 3-38-16s15-33 38-30"/><path d="M100 34c33-19 69-3 72 32s-29 62-72 57"/><path d="M100 166c-33 19-69 3-72-32s29-62 72-57"/></g></svg>"""
+
+# --------------------------------------------------------------------------
+# il sito in inglese (Dacia ed Elias, 8.12.2026): la home e quattro pagine per chi ci legge dall’estero, sotto /en/, con un
+# menu loro. I testi sono in testi_inglesi.py. LINGUE dice quali pagine italiane hanno la loro pagina inglese: il pulsante
+# «English» porta lì, le altre pagine portano alla home inglese, e «Italiano» riporta alla pagina italiana. I motori di ricerca
+# trovano le coppie con hreflang. Niente riquadro delle notizie (le notizie le scriviamo in italiano), niente ricerca nel sito.
+# I pagamenti di Stripe partono in inglese (locale=en), con lo stesso segno delle pagine italiane: per Lux sono le stesse donazioni.
+# --------------------------------------------------------------------------
+LINGUE = {"": "en", "chi-siamo": "en/about-us", "progetti/da-sostenere": "en/support-a-project",
+          "partnership": "en/partners", "dona": "en/donate", "privacy": "en/privacy-policy", "cookie": "en/cookie-policy"}
+ITALIANO = {en: it for it, en in LINGUE.items()}
+PAGINE_EN = {
+    "en": dict(voce="Home", titolo="La Rosa d’Oro", occhiello="", hero="casa", tipo="home", saluto=HOME_EN["saluto"],
+               alt_foto="A bunch of ears of wheat tied with a ribbon and a red rose on a dark wooden table, in front of a bookcase"),
+    "en/about-us": dict(voce="About us", titolo="About us", occhiello="The Foundation", hero="rosa", tipo="chi-siamo"),
+    "en/support-a-project": dict(voce="Support a project", titolo="Support a project", occhiello="Projects", hero="avorio", tipo="pagina"),
+    "en/partners": dict(voce="Partners", titolo="Partners", occhiello="The Foundation", hero="avorio", tipo="pagina"),
+    "en/donate": dict(voce="Donate", titolo="Support the Foundation", occhiello="Donations", hero="avorio", tipo="pagina"),
+    # le due informative tradotte (9.12.2026): fuori dal menu, nel piede come quelle italiane
+    "en/privacy-policy": dict(voce="Privacy policy", titolo="Privacy policy", occhiello="Legal notes", hero="avorio", tipo="pagina"),
+    "en/cookie-policy": dict(voce="Cookie policy", titolo="Cookie policy", occhiello="Legal notes", hero="avorio", tipo="pagina"),
+}
+MENU_EN = ("en/about-us", "en/support-a-project", "en/partners", "en/donate")
+# i dati della Fondazione nel piede delle pagine inglesi: gli stessi del piede italiano, in inglese (controlla.py li verifica)
+ENTE_EN = {
+    "forma": "Italian charity (Ente del Terzo Settore)",
+    "cfpiva": "Tax code and VAT no. " + CF_PIVA,
+    "sedelegale": "Registered office: " + SEDE.replace("Milano", "Milan") + ", Italy",
+    "runts": "Single National Register of the Third Sector (RUNTS), section g, no. 170120",
+    "atto": "Established on 26 February 2026",
+}
+SEGNO_EN = ("?locale=it&amp;client_reference_id=", "?locale=en&amp;client_reference_id=")
+
+def url_pagina(cartella):
+    return DOMINIO + ("/" if cartella == "" else "/" + cartella + "/")
+
+def alternative(da):
+    """i collegamenti fra le due lingue di una stessa pagina, per i motori di ricerca (hreflang): l’italiano è anche la
+    lingua predefinita (x-default). Solo le pagine che hanno la loro coppia"""
+    it = ITALIANO.get(da, da)
+    if it not in LINGUE:
+        return ""
+    return ('\n<link rel="alternate" hreflang="it" href="%s">\n<link rel="alternate" hreflang="en" href="%s">'
+            '\n<link rel="alternate" hreflang="x-default" href="%s">' % (url_pagina(it), url_pagina(LINGUE[it]), url_pagina(it)))
+
+def logo_en(da):
+    return ('<a class="logo" href="%s" aria-label="%s, home">%s'
+            '<span class="nome">Fondazione <b>La Rosa d\'<i>Oro</i></b></span></a>'
+            % (verso(da, "en"), sfuggi(ENTE["nome"]), '<img class="marchio" src="%s" alt="" width="96" height="96">' % risorsa(da, "img/logo-piccolo.png")))
+
+def header_en(da):
+    """la testata inglese: in alto «Write to us» e «Italiano»; il menu con le quattro pagine; sul telefono «IT» accanto a «Menu»"""
+    voci = "".join('<li class="voce sola%s"><a href="%s"%s>%s</a></li>'
+                   % (" attiva" if c == da else "", verso(da, c), ' aria-current="page"' if c == da else "", sfuggi(PAGINE_EN[c]["voce"]))
+                   for c in MENU_EN)
+    italiano = verso(da, ITALIANO[da])
+    scrivi = '<li><a href="mailto:%s">Write to us</a></li>' % ENTE["email"]
+    return """<header class="testa%s">
+  <div class="testa-alta"><div class="pagina"><nav aria-label="Secondary menu"><ul class="menu-sec">%s<li><a class="lingua" href="%s" hreflang="it" lang="it">Italiano</a></li></ul></nav></div></div>
+  <div class="testa-bassa"><div class="pagina">
+    %s
+    <a class="lingua-tel" href="%s" hreflang="it" lang="it" aria-label="Italiano">IT</a>
+    <button class="apri-menu" type="button" aria-expanded="false" aria-controls="menu-principale">Menu</button>
+    <nav id="menu-principale" class="menu" aria-label="Main menu">
+      <ul>%s</ul>
+      <ul class="menu-sec-mobile">%s<li><a href="%s" hreflang="it" lang="it">Italiano</a></li></ul>
+    </nav>
+  </div></div>
+</header>""" % (" a-due-righe" if TESTATA_CENTRATA else "", scrivi, italiano, logo_en(da), italiano, voci, scrivi, italiano)
+
+def footer_en(da):
+    pagine = "".join('<li><a href="%s">%s</a></li>' % (verso(da, c), sfuggi(PAGINE_EN[c]["voce"])) for c in MENU_EN)
+    legali = ('<a href="%s">Privacy policy</a> · <a href="%s">Cookie policy</a>' % (verso(da, "en/privacy-policy"), verso(da, "en/cookie-policy")))
+    if GOOGLE_TAG:
+        legali += ' · <a class="apri-consenso" href="%s#preferenze">Cookie preferences</a>' % verso(da, "en/cookie-policy")
+    dati = " · ".join(sfuggi(x) for x in (ENTE["nome"], ENTE_EN["forma"], ENTE_EN["cfpiva"], ENTE_EN["sedelegale"], ENTE_EN["runts"], ENTE_EN["atto"]))
+    return """<footer class="pie">
+  <div class="pagina">
+    <div class="pie-alto">
+      <div>%s<p class="tagline">%s</p></div>
+      <div><h4>In English</h4><ul>%s</ul></div>
+      <div><h4>In Italian</h4><ul><li><a href="%s" hreflang="it" lang="it">Il sito in italiano</a></li></ul></div>
+      <div><h4>Write to us</h4><ul><li><a href="mailto:%s">%s</a></li></ul></div>
+    </div>
+    <hr class="separatore">
+    <div class="pie-dati">
+      <p>%s</p>
+      <p>%s</p>
+    </div>
+  </div>
+</footer>""" % (logo_en(da), sfuggi(HOME_EN["tagline"]), pagine, verso(da, ITALIANO[da]), ENTE["email"], ENTE["email"], dati, legali)
+
+def barra_en(da):
+    """la barra in basso: sul telefono tre voci, come quella italiana (le classi decidono quali si vedono)"""
+    voci = (("b-news", "en/about-us", "About us"), ("b-dona dona", "en/donate", "Donate"), ("b-cinque-per-mille", "en/support-a-project", "Projects"))
+    return '<nav class="barra-fissa" aria-label="Main actions">%s</nav>' % "".join(
+        '<a class="%s" href="%s">%s</a>' % (classe, verso(da, c), sfuggi(scritta)) for classe, c, scritta in voci)
+
+def banner_cookie_en(da):
+    """il banner dei cookie in inglese: lo stesso di quello italiano (banner_cookie), con «Accept» e «Decline»"""
+    if not GOOGLE_TAG:
+        return ""
+    return ('<div class="consenso" id="consenso-cookie" role="region" aria-label="Your choice about cookies" data-google="%s" hidden>'
+            '<button type="button" class="chiudi-consenso" aria-label="Close: the same as declining">×</button>'
+            '<p>With your permission we use Google Analytics cookies to count visits and measure the results of our ads on Google. '
+            'If you decline or close this box, Google Analytics does not start. '
+            '<a class="link" href="%s">Cookie policy</a></p>'
+            '<p class="pulsanti"><button type="button" class="scelta" data-consenso="si">Accept</button>'
+            '<button type="button" class="scelta" data-consenso="no">Decline</button></p></div>\n'
+            % (sfuggi(GOOGLE_TAG), verso(da, "en/cookie-policy")))
+
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+
+def data_informativa_en():
+    """il giorno dell’ultimo aggiornamento dell’informativa (data_informativa), in inglese: «1 November 2026»"""
+    giorni = [g.split() for g in (MENSILE, RICEVUTE, MISURA, INFORMATIVA) if g]
+    if not giorni:
+        return "26 October 2026, before the website opened"
+    n, mese, anno = max(giorni, key=lambda g: (int(g[2]), MESI.index(g[1]), int(g[0])))
+    return "%s %s %s" % (n, MONTHS[MESI.index(mese)], anno)
+
+def mensili_en():
+    """i pulsanti mensili di Dona, in inglese («10 euros a month», «Other amount»)"""
+    def scritta(s):
+        return "Other amount" if s == "Altro importo" else re.sub(r"^(\d+) euro al mese$", r"\1 euros a month", s)
+    return '<p class="mensili">%s</p>' % " ".join('<a class="scelta" href="%s" target="_blank" rel="noopener">%s</a>'
+                                                  % (sfuggi(link + SEGNO_SITO), sfuggi(scritta(s))) for s, link in MENSILI if link)
+
+def gettoni_en(html, da):
+    html = html.replace("{mensili}", mensili_en() if MENSILE else "").replace("{informativa-data}", data_informativa_en())
+    html = gettoni(html, da)
+    return html.replace(*SEGNO_EN)               # la pagina di Stripe in inglese, con lo stesso segno
+
+def corpo_home_en(da):
+    email = '<a class="link" href="mailto:%s">%s</a>' % (ENTE["email"], ENTE["email"])
+    bottoni = "".join('<a class="vai" href="%s">%s</a>' % (verso(da, c), sfuggi(PAGINE_EN[c]["voce"])) for c in MENU_EN)
+    return """<main>
+  <section class="sezione" id="chi-siamo">
+    <div class="pagina"><div class="due-colonne">
+      <div class="testo">
+        <p class="occhiello">About us</p>
+        <h2>A foundation established in 2026</h2>
+        <p>%s</p>
+        <p>%s</p>
+        <p>The Foundation does not act alone. It is looking for:</p>
+        <ul class="stelle">%s</ul>
+        <div class="rimandi"><a class="vai" href="%s">About us</a><a class="vai" href="%s">Support a project</a></div>
+      </div>
+      <figure class="riquadro tavola-dentro"><img src="%s" alt="Three ears of wheat engraved on ivory"><span class="squadra a"></span><span class="squadra b"></span></figure>
+    </div></div>
+  </section>
+  <section class="sezione" id="in-english">
+    <div class="pagina"><div class="centrata">
+      <p class="occhiello">In English</p>
+      <h2>Four pages to know us</h2>
+      <p>%s</p>
+      <hr class="filo">
+      <div class="rimandi">%s</div>
+    </div></div>
+  </section>
+</main>""" % (sfuggi(HOME_EN["chi_siamo"]), sfuggi(HOME_EN["operato"]), "".join("<li>%s</li>" % sfuggi(v) for v in HOME_EN["cerca"]),
+              verso(da, "en/about-us"), verso(da, "en/support-a-project"), risorsa(da, "img/tavola-spighe.svg"),
+              sfuggi(HOME_EN["pagine"]).replace("{email}", email), bottoni)
+
+def fatti_en(da):
+    righe = (("Name", sfuggi(ENTE["nome"])), ("Registered office", sfuggi(SEDE.replace("Milano", "Milan") + ", Italy")),
+             ("Tax code and VAT number", CF_PIVA), ("Registration", sfuggi(ENTE_EN["runts"])),
+             ("Established", "26 February 2026, rep. 8190 / racc. 4764, Notary F. Franco"),
+             ("President", "Dr Dacia Dalla Libera"), ("Vice-President", "Elias Minotti"),
+             ("Statute", '<a class="link" href="%s" hreflang="it">On the Documents page</a> (in Italian)' % verso(da, "documenti")))
+    return "".join("\n      <div><dt>%s</dt><dd>%s</dd></div>" % r for r in righe)
+
+def corpo_en(da, p):
+    if p["tipo"] == "home":
+        return corpo_home_en(da)
+    testo = gettoni_en(TESTI_EN[da]["corpo"], da)
+    if p["tipo"] == "chi-siamo":
+        testo += "\n    <h3>The Foundation at a glance</h3>\n    <dl class=\"fatti\">%s</dl>\n  " % fatti_en(da)
+    return '<main class="corpo"><div class="pagina"><article class="testo">%s</article></div></main>' % testo
+
+def briciole_en(da, p):
+    passi = [("La Rosa d’Oro", url_pagina("en")), (p["titolo"], url_pagina(da))]
+    return json.dumps({
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(passi)],
+    }, ensure_ascii=False)
+
+def pagina_en(da):
+    """una pagina inglese intera: la stessa ossatura di pagina_html, con la testata, il piede, la barra e il banner in inglese"""
+    p = PAGINE_EN[da]
+    scheda = TITOLI_EN[da] if da == "en" else "%s — %s" % (TITOLI_EN[da], NOME_SCHEDA)
+    descrizione = DESCRIZIONI_EN[da]
+    url = url_pagina(da)
+    if p["tipo"] == "home":
+        sotto, classe_sotto = sfuggi(HOME_EN["tagline"]), "sotto"
+    else:
+        t = TESTI_EN[da]
+        sotto, classe_sotto = sfuggi(secondo_google(t["sotto"])), "sotto" + (" motto" if t.get("motto") else "")
+    dati = DATI_STRUTTURATI + ('</script>\n<script type="application/ld+json">' + briciole_en(da, p) if da != "en" else "")
+    return """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="%s">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%s</title>
+<meta name="description" content="%s">
+<link rel="canonical" href="%s">%s
+<meta name="theme-color" content="#FAF6EE">
+<meta property="og:title" content="%s">
+<meta property="og:description" content="%s">
+<meta property="og:type" content="website">
+<meta property="og:url" content="%s">
+<meta property="og:site_name" content="%s">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:image" content="%s/img/condivisione.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">%s</script>
+<link rel="icon" href="%s" type="image/svg+xml">
+<link rel="stylesheet" href="%s">
+</head>
+<body>
+%s%s
+%s
+%s
+%s
+%s
+%s
+<script src="%s"></script>
+</body>
+</html>
+""" % (sfuggi(politica_sicurezza()), sfuggi(scheda), sfuggi(descrizione), url, alternative(da), sfuggi(scheda), sfuggi(descrizione), url,
+       sfuggi(ENTE["nome"]), DOMINIO, dati, risorsa(da, "img/favicon.svg"), risorsa(da, "css/stile.css"),
+       banner_cookie_en(da), SPRITE, header_en(da), hero(da, p, sotto, classe_sotto), corpo_en(da, p), footer_en(da), barra_en(da),
+       risorsa(da, "js/sito.js"))
 
 # --------------------------------------------------------------------------
 # la ricerca nel sito (Dacia ed Elias, 14.11.2026): l’indice è un file accanto alla pagina «Cerca nel sito», con il titolo,
@@ -1527,13 +1778,19 @@ def costruisci():
         with open(os.path.join(dove, "index.html"), "w", encoding="utf-8") as f:
             f.write(apostrofi(pagina_html(cartella, p)))
         conteggio += 1
-    print("Scritte %d pagine in %s (%s)" % (conteggio, USCITA, datetime.date.today().isoformat()))
+    for cartella in PAGINE_EN:                    # le pagine in inglese, sotto /en/
+        os.makedirs(os.path.join(USCITA, cartella), exist_ok=True)
+        with open(os.path.join(USCITA, cartella, "index.html"), "w", encoding="utf-8") as f:
+            f.write(apostrofi(pagina_en(cartella)))
+        conteggio += 1
+    print("Scritte %d pagine in %s (%s), di cui %d in inglese" % (conteggio, USCITA, datetime.date.today().isoformat(), len(PAGINE_EN)))
     indice_ricerca()
     # la mappa del sito per i motori di ricerca: solo le pagine che hanno già il loro testo
     oggi = datetime.date.today().isoformat()
     voci = ["<url><loc>%s</loc><lastmod>%s</lastmod></url>" % (DOMINIO + ("/" if not k else "/" + k + "/"), oggi)
             for k, q in PAGINE.items() if not q.get("nascosta") and not q.get("spenta")
             and k not in IN_ATTESA and k not in NON_INDICIZZARE]
+    voci += ["<url><loc>%s</loc><lastmod>%s</lastmod></url>" % (url_pagina(k), oggi) for k in PAGINE_EN]
     with open(os.path.join(USCITA, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % "\n".join(voci))
     if IN_ATTESA:

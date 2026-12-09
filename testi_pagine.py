@@ -827,7 +827,7 @@ TESTI["chi-siamo"] = dict(
 <p>La <strong class="oro">Fondazione La Rosa d'Oro</strong> è un ente non profit riconosciuto dal Registro unico nazionale del Terzo settore, con sede a Milano, costituito il 26 febbraio 2026. Ciò che ci caratterizza è:</p>
 <ul class="stelle">
 <li>l'<strong class="oro">attenzione</strong> alle esigenze della persona, del territorio e del terreno agricolo, insieme all'<strong class="oro">ascolto</strong> profondo della persona e dei gruppi di persone, e la nostra sensibilità;</li>
-<li>la capacità di <strong class="oro">mediazione</strong>, ovvero di facilitare il dialogo e risolvere i conflitti in ambito familiare e comunitario. Ciò avviene di pari passo con il networking, l'abilità relazionale e strategica di stabilire, sviluppare e mantenere relazioni a lungo termine con persone, aziende, istituzioni pubbliche e private, e di creare reti di comunità, grazie a cui si favorisce la sussidiarietà orizzontale. In particolare, la cooperazione a livello internazionale ci permette di ottenere risultati più forti;</li>
+<li>la capacità di <strong class="oro">mediazione</strong>, ovvero di facilitare il dialogo e risolvere i conflitti in ambito familiare e comunitario (per esempio quando si redige un testamento). Ciò avviene di pari passo con il networking, l'abilità relazionale e strategica di stabilire, sviluppare e mantenere relazioni a lungo termine con persone, aziende, istituzioni pubbliche e private, e di creare reti di comunità, grazie a cui si favorisce la sussidiarietà orizzontale. In particolare, la cooperazione a livello internazionale ci permette di ottenere risultati più forti;</li>
 <li>l'<strong class="oro">operosità</strong> e la <strong class="oro">concretezza</strong>, per far vivere nella pratica un progetto, un ideale, con impegno concreto, attivo e instancabile;</li>
 <li>la <strong class="oro">responsabilità</strong>, il rendersi attori di piccoli grandi cambiamenti per il pianeta Terra, senza attendere;</li>
 <li>il <strong class="oro">coraggio</strong> di operare per il bene comune, con moralità, spirito civico, altruistico e solidale, attraverso, ad esempio, interventi e servizi sociali, agricoli, paesaggistici e sociosanitari;</li>
@@ -836,7 +836,7 @@ TESTI["chi-siamo"] = dict(
 </ul>
 <p class="citazione">Il coraggio è quello che ci vuole per alzarsi e parlare; il coraggio è anche quello che ci vuole per sedersi e ascoltare.</p>
 <p class="tre-parole">Fede, Amore e Speranza</p>
-<p>La Fondazione non ha scopo di lucro e persegue finalità civiche, solidaristiche e di utilità sociale, con attività in ambito sociale e sociosanitario. Ha carattere <strong>operativo</strong>, in quanto promuove, crea e gestisce progetti offrendo beni e servizi in prima persona, ed <strong>erogativo</strong>, in quanto fornisce consulenze e risorse, materiali o immateriali, a terzi.</p>
+<p>La Fondazione non ha scopo di lucro e persegue finalità civiche, solidaristiche e di utilità sociale, con attività in ambito sociale e sociosanitario. Ha carattere <strong>operativo</strong>: promuove, crea e gestisce progetti offrendo beni e servizi in prima persona.</p>
 <h3>Per cosa è nata la Fondazione?</h3>
 <p>Ecco le principali attività previste dallo statuto, che prendono forma un passo alla volta, secondo i partner che si avvicinano alla Fondazione.</p>
 <p class="citazione">Coltiviamo la terra, accogliamo e curiamo ogni persona, custodiamo il cammino di vita fino alla fine.</p>
@@ -844,9 +844,9 @@ TESTI["chi-siamo"] = dict(
 <div class="box">
 <h4>Assistenza alle persone</h4>
 <p>L'accompagnamento medico-assistenziale e spirituale nel fine vita: il nostro impegno va oltre le cure mediche e assistenziali, e offre un accompagnamento che tocca anche la sfera spirituale, garantendo dignità, sollievo e calore umano in ogni fase della vita, fino agli istanti più delicati.</p>
-<p class="avviata"><span class="spunta" role="img" aria-label="Già avviato:">✓</span> <a class="link" href="{→eventi-e-formazione/formazione-accompagnamento}#quietude-italia-2027">Quietude Italia</a></p>
-<p>L'assistenza a persone fragili: anziani, persone con patologie croniche, con dipendenze, minori in difficoltà, persone con disturbi dello spettro autistico, con grave disabilità, con patologie neurologiche e neuropsichiatriche.</p>
-<p>L'uso delle risorse agricole per migliorare le condizioni di salute e la qualità della vita — di bambini con patologie oncologiche, di giovani a rischio di esclusione sociale — perché il contatto con la terra aiuta a ritrovare una dimensione individuale e sociale e una propria identità produttiva: i ragazzi sono coinvolti nell'intera filiera e accompagnati verso la vita adulta e l'indipendenza economica. E l'agricoltura sociale: attività agricole produttive, biologiche, biodinamiche e rigenerative, per la tutela del paesaggio, della biodiversità e del suolo, che garantisce alimenti sani come strumento di prevenzione.</p>
+<p class="avviata"><span class="spunta" role="img" aria-label="Già avviato:">✓</span> <a class="link" href="{→eventi-e-formazione/formazione-accompagnamento}#quietude-italia-2027">Quietude Italia</a>, in collaborazione con <a class="link" href="https://quietude.support/" rel="noopener">Quietude®</a></p>
+<p>L'assistenza a persone fragili: anziani, persone con patologie croniche, con dipendenze, minori in difficoltà o con disturbo da stress post-traumatico, persone con disturbi dello spettro autistico, con grave disabilità, con patologie neurologiche e neuropsichiatriche.</p>
+<p>L'uso delle risorse agricole per migliorare le condizioni di salute e la qualità della vita — di bambini e ragazzi con patologie oncologiche o in remissione dopo le terapie, di giovani a rischio di esclusione sociale — perché il contatto con la terra aiuta a ritrovare una dimensione individuale e sociale e una propria identità produttiva: i ragazzi sono coinvolti nell'intera filiera e accompagnati verso la vita adulta e l'indipendenza economica. E l'agricoltura sociale: attività agricole produttive, biologiche, biodinamiche e rigenerative, per la tutela del paesaggio, della biodiversità e del suolo, che garantisce alimenti sani come strumento di prevenzione.</p>
 <p class="citazione">Proteggiamo e custodiamo la Terra, perché un ambiente sano e un cibo sano significano una vita migliore per tutti.</p>
 <p>La promozione e la tutela dei diritti umani, civili, sociali e politici, dei diritti dei consumatori e degli utenti delle attività di interesse generale, delle pari opportunità e delle iniziative di aiuto reciproco. La beneficenza, il sostegno a distanza, la cessione gratuita di alimenti o prodotti, l'erogazione di denaro, beni o servizi a sostegno di persone svantaggiate o di attività di interesse generale.</p>
 <p><a class="vai" href="{→servizi}">I servizi</a></p>
@@ -859,7 +859,7 @@ TESTI["chi-siamo"] = dict(
 </div>
 <div class="box">
 <h4>Formazione e divulgazione</h4>
-<p>La formazione per gli operatori del fine vita e per gli agricoltori; la formazione universitaria, post-universitaria e professionale; la formazione e l'aggiornamento continuo di personale sanitario, medico e di operatori delle discipline terapeutiche e del benessere, in particolare in ambito fitoterapico.</p>
+<p>La formazione per gli operatori del fine vita e per gli agricoltori; la formazione universitaria, post-universitaria e professionale; la formazione e l'aggiornamento continuo di personale sanitario, medico e di operatori delle discipline terapeutiche e del benessere, in particolare in ambito fitoterapico e della medicina integrata.</p>
 <p>Attività culturali di interesse sociale con finalità educativa; la formazione extra-scolastica, per prevenire la dispersione scolastica e il bullismo e contrastare la povertà educativa. Percorsi educativi e formativi strutturati — corsi pluriennali, master, scuole di specializzazione, seminari, workshop e convegni — negli ambiti medico-terapeutico, socio-assistenziale, dell'educazione alimentare, dell'agricoltura e dell'agricoltura sociale, della rigenerazione territoriale.</p>
 <p>Laboratori produttivi, artigianali e agricoli, residenziali e non, in cui il lavoro manuale e la realizzazione di manufatti sono strumento terapeutico e pedagogico. Attività culturali, artistiche e ricreative di interesse sociale.</p>
 <p><a class="vai" href="{→eventi-e-formazione}">Eventi e formazione</a></p>
@@ -1594,7 +1594,7 @@ TESTI["partnership"] = dict(
 </ul>
 <h4>Formatori</h4>
 <ul class="stelle">
-<li><a class="link" href="https://quietude.support/" rel="noopener">Quietude®</a>: il sostegno spirituale a chi attraversa il morire, e la formazione di chi lo offre, nel Regno Unito. Dalla sua fondatrice, Annie Blampied-Radojćin, e dalle sue docenti nasce con noi <a class="link" href="{→eventi-e-formazione/formazione-accompagnamento}#quietude-italia-2027">Quietude Italia</a>.</li>
+<li><a class="link" href="https://quietude.support/" rel="noopener">Quietude®</a>: il sostegno spirituale a chi attraversa il morire, e la formazione di chi lo offre, nel Regno Unito. Dalla sua fondatrice, Annie Blampied-Radojćin, e dalle sue docenti è nata con noi <a class="link" href="{→eventi-e-formazione/formazione-accompagnamento}#quietude-italia-2027">Quietude Italia</a>.</li>
 </ul>
 <p><a class="vai" href="{→contatti}">Scrivici</a></p>
 """)
@@ -1966,7 +1966,7 @@ TESTI["progetti/da-sostenere"] = dict(
 {foto:PONTE ARCOBALENO|Un doppio arcobaleno sul lago, fra le montagne|cielo}
 <p><strong>A chi si rivolge.</strong> Questo progetto è pensato per sostenere ed accompagnare persone che si stanno avvicinando al fine vita e che scelgono liberamente di vivere questo passaggio a casa propria.</p>
 <p><strong>Obiettivo.</strong> Fornire al paziente presso il suo domicilio un’équipe multidisciplinare per offrire aiuto nel fine vita, che comprenda un sostegno a corpo, anima e spirito. L’équipe è composta da un medico, da terapeuti olistici e da volontari formati, che si rendono disponibili ad andare a casa della persona che si trova nelle fasi terminali della malattia, a partire dai mesi o settimane precedenti e nel momento del passaggio. Il progetto prevede che la Fondazione si faccia carico dei costi dei professionisti.</p>
-<p><strong>In cosa consiste il sostegno offerto.</strong> Il gruppo si occupa dei bisogni esistenziali, emotivi e religiosi dei pazienti e delle loro famiglie, che affrontano la fase finale della vita. Tali équipe sostengono chiunque — credente o non credente — nel trovare pace, senso e una conclusione serena e degna del proprio percorso di vita.</p>
+<p><strong>In cosa consiste il sostegno offerto.</strong> Il gruppo si occupa dei bisogni esistenziali, emotivi e spirituali dei pazienti e delle loro famiglie, che affrontano la fase finale della vita. Tali équipe sostengono chiunque — credente o non credente — nel trovare pace, senso e una conclusione serena e degna del proprio percorso di vita.</p>
 <p>Le équipe di assistenza spirituale adattano il proprio approccio ai valori personali di ogni individuo, concentrandosi sulla sofferenza fisica, emotiva, sociale e spirituale. Gli interventi più comuni includono:</p>
 <ul>
 <li>Aiutare i pazienti a condividere la propria storia, la biografia della propria vita, a riflettere su ciò che conferisce senso alla loro esistenza e a decidere come desiderano essere ricordati.</li>

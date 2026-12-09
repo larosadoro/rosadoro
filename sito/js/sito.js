@@ -24,7 +24,7 @@
     bottone.addEventListener('click', function () {
       var aperto = menu.classList.toggle('aperto');
       bottone.setAttribute('aria-expanded', aperto ? 'true' : 'false');
-      bottone.textContent = aperto ? 'Chiudi' : 'Menu';
+      bottone.textContent = aperto ? (document.documentElement.lang === 'en' ? 'Close' : 'Chiudi') : 'Menu';   // le pagine in inglese (8.12.2026)
       document.body.classList.toggle('menu-aperto', aperto);
     });
   }
