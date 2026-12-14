@@ -641,12 +641,15 @@ TESTI["lasciti/il-tuo-testamento"] = dict(
 # (artt. 536-544, 588, 589, 591, 602, 606, 620, 680, 682, 684, 756) e sull’art. 82 del Codice del Terzo settore.
 # La guida da stampare (sito/allegati/guida-testamento-olografo.pdf) ha gli stessi contenuti: si rifà da
 # sorgenti/guida-testamento-olografo.html con sorgenti/stampa-pdf.js, e se cambia questa pagina cambia anche lei.
+# Due pulsanti per la guida, in cima e dopo l’esempio, con la scritta di chi cerca un modello (chat di Ad Grants, 14.12.2026):
+# tutti e due con data-conta="scarica_guida_testamento", così il conteggio resta uno solo. Mai «modulo da compilare»:
+# il testamento olografo si scrive tutto a mano (art. 602).
 TESTI["lasciti/come-fare-testamento"] = dict(
     sotto="Un foglio, una penna e poche regole: il testamento olografo, con un esempio.",
     corpo="""
 <p>Il modo più semplice di fare testamento è scriverlo a mano: è il <strong>testamento olografo</strong>. Non servono notai né testimoni, non costa nulla e lo puoi cambiare quando vuoi. Perché valga deve rispettare tre regole, scritte nell’articolo 602 del Codice civile.</p>
-<p>C’è anche una guida da stampare, in due pagine, da tenere accanto mentre scrivi: le tre regole, l’esempio e un promemoria da controllare prima di firmare.</p>
-<p><a class="vai" href="{file:guida-testamento-olografo.pdf}" target="_blank" rel="noopener" data-conta="scarica_guida_testamento">Scarica la guida da stampare (PDF)</a></p>
+<p>C’è anche una guida da stampare, in due pagine, da tenere accanto mentre scrivi: le tre regole, un esempio intero da usare come modello, con i tuoi nomi e le tue scelte, e un promemoria da controllare prima di firmare.</p>
+<p><a class="vai" href="{file:guida-testamento-olografo.pdf}" target="_blank" rel="noopener" data-conta="scarica_guida_testamento">Scarica il modello da ricopiare a mano (PDF)</a></p>
 <h3>Le tre regole</h3>
 <ol>
 <li><strong>Scritto per intero di tua mano.</strong> Dalla prima all’ultima parola, con la tua grafia: niente computer, niente macchina da scrivere, niente righe scritte da un’altra persona.</li>
@@ -664,6 +667,7 @@ TESTI["lasciti/come-fare-testamento"] = dict(
 <p>Milano, 3 febbraio 2026<br>Anna Bianchi</p>
 </div>
 <p>Nell’esempio ci sono le due cose che un testamento può fare. <strong>Nominare un erede</strong>: chi riceve tutto il patrimonio, o una sua parte, e risponde anche dei debiti. <strong>Fare un legato</strong>: lasciare una cosa precisa, una somma, un oggetto, una casa, a una persona o a un ente. Chi riceve un legato non risponde dei debiti dell’eredità (artt. 588 e 756).</p>
+<p><a class="vai" href="{file:guida-testamento-olografo.pdf}" target="_blank" rel="noopener" data-conta="scarica_guida_testamento">Scarica il modello da ricopiare a mano (PDF)</a></p>
 <h3>Gli errori da evitare</h3>
 <ul class="stelle">
 <li>Scriverlo al computer e poi firmarlo a mano: non vale.</li>
