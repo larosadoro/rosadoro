@@ -1179,12 +1179,14 @@ controllo('Google: con il consenso si contano il messaggio, la conferma delle no
 
 /* i passi concreti delle pagine che informano (chat di Ad Grants, con il sì di Elias del 6.11.2026): scaricare il modulo
    delle DAT e la guida da stampare al testamento olografo. Il PDF si apre in una scheda nuova: la pagina resta aperta e
-   l'evento fa in tempo a partire. Dà gli eventi arrivati a Google e le richieste partite verso Google */
-async function scaricaPdf(percorso, scelta, pdf) {
+   l'evento fa in tempo a partire. Una pagina può avere più collegamenti allo stesso PDF (quanti): si clicca quello
+   di posto quale. Dà gli eventi arrivati a Google e le richieste partite verso Google */
+async function scaricaPdf(percorso, scelta, pdf, quanti = 1, quale = 0) {
   const p = await apriConGoogle(percorso, { scelta });
   try {
-    const link = p.page.locator('a[href$="/' + pdf + '"]');
-    assert.strictEqual(await link.count(), 1, percorso + ': manca il collegamento a ' + pdf);
+    const tutti = p.page.locator('a[href$="/' + pdf + '"]');
+    assert.strictEqual(await tutti.count(), quanti, percorso + ': i collegamenti a ' + pdf + ' dovevano essere ' + quanti + ', sono ' + await tutti.count());
+    const link = tutti.nth(quale);
     assert.strictEqual(await link.getAttribute('target'), '_blank', percorso + ': il PDF deve aprirsi in una scheda nuova, sennò l’evento si perde');
     assert.ok(/\bnoopener\b/.test(await link.getAttribute('rel') || ''), percorso + ': manca rel="noopener"');
     const chiesto = p.page.context().waitForEvent('request', r => r.url().endsWith('/' + pdf), { timeout: 5000 });
@@ -1198,18 +1200,50 @@ async function scaricaPdf(percorso, scelta, pdf) {
 }
 
 controllo('Google: con il consenso si conta chi scarica il modulo delle DAT o la guida al testamento; senza, nulla parte', async () => {
+  /* «Come fare testamento» ha due pulsanti per la guida, uno in cima e uno dopo l’esempio (chat di Ad Grants, 14.12.2026):
+     tutti e due contano lo stesso evento, così il conteggio resta uno solo */
   const casi = [
-    ['lasciti/la-liberta-del-come/index.html', 'DAT-fac-simile.pdf', 'scarica_modulo_dat'],
-    ['documenti/index.html', 'DAT-fac-simile.pdf', 'scarica_modulo_dat'],
-    ['lasciti/come-fare-testamento/index.html', 'guida-testamento-olografo.pdf', 'scarica_guida_testamento'],
+    ['lasciti/la-liberta-del-come/index.html', 'DAT-fac-simile.pdf', 'scarica_modulo_dat', 1],
+    ['documenti/index.html', 'DAT-fac-simile.pdf', 'scarica_modulo_dat', 1],
+    ['lasciti/come-fare-testamento/index.html', 'guida-testamento-olografo.pdf', 'scarica_guida_testamento', 2],
   ];
-  for (const [percorso, pdf, evento] of casi) {
-    const si = await scaricaPdf(percorso, 'si', pdf);
-    assert.deepStrictEqual(si.eventi, [evento], percorso);
-    const no = await scaricaPdf(percorso, 'no', pdf);
-    assert.deepStrictEqual(no.eventi, [], percorso + ': senza consenso si contano eventi');
-    assert.deepStrictEqual(no.google, [], percorso + ': senza consenso partono richieste verso Google');
+  for (const [percorso, pdf, evento, quanti] of casi) {
+    for (let quale = 0; quale < quanti; quale++) {
+      const dove = percorso + (quanti > 1 ? ' (pulsante ' + (quale + 1) + ')' : '');
+      const si = await scaricaPdf(percorso, 'si', pdf, quanti, quale);
+      assert.deepStrictEqual(si.eventi, [evento], dove);
+      const no = await scaricaPdf(percorso, 'no', pdf, quanti, quale);
+      assert.deepStrictEqual(no.eventi, [], dove + ': senza consenso si contano eventi');
+      assert.deepStrictEqual(no.google, [], dove + ': senza consenso partono richieste verso Google');
+    }
   }
+});
+
+controllo('Come fare testamento: il pulsante della guida c’è in cima e, uguale, dopo «Un esempio», prima di «Gli errori da evitare»', async () => {
+  const p = await apri('lasciti/come-fare-testamento/index.html');
+  try {
+    const pulsanti = await p.page.evaluate(() => {
+      const titoli = Array.from(document.querySelectorAll('h3'));
+      const esempio = titoli.find(h => h.textContent.trim() === 'Un esempio');
+      const errori = titoli.find(h => h.textContent.trim() === 'Gli errori da evitare');
+      const prima = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+      return Array.from(document.querySelectorAll('a[href$="/guida-testamento-olografo.pdf"]')).map(a => ({
+        testo: a.textContent.replace(/\s+/g, ' ').trim(), classe: a.className, conta: a.getAttribute('data-conta'),
+        primaDellEsempio: prima(a, esempio), dopoLEsempio: prima(esempio, a) && prima(a, errori),
+      }));
+    });
+    assert.strictEqual(pulsanti.length, 2, 'i pulsanti della guida dovevano essere due: ' + JSON.stringify(pulsanti));
+    const [primo, secondo] = pulsanti;
+    assert.ok(primo.primaDellEsempio, 'il primo pulsante deve stare in cima, prima di «Un esempio»');
+    assert.ok(secondo.dopoLEsempio, 'il secondo pulsante deve stare dopo «Un esempio» e prima di «Gli errori da evitare»');
+    assert.strictEqual(secondo.testo, primo.testo, 'i due pulsanti devono dire la stessa cosa');
+    for (const b of pulsanti) {
+      assert.strictEqual(b.classe, 'vai', 'il collegamento alla guida deve essere un pulsante: ' + b.classe);
+      assert.strictEqual(b.conta, 'scarica_guida_testamento', 'tutti e due i pulsanti contano lo stesso evento');
+    }
+    assert.deepStrictEqual(p.errori, []);
+    assert.deepStrictEqual(await p.violazioni(), []);
+  } finally { await p.chiudi(); }
 });
 
 controllo('Google: un modulo che non arriva, o una conferma che non riesce, non si conta', async () => {
