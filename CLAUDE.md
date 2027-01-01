@@ -149,7 +149,10 @@ Prima di tutto leggi `LEGGIMI.txt` e `REGOLE-DI-QUALITA.txt`.
 - Natale (Dacia ed Elias, 25.11.2026): con `NATALE` acceso in `costruisci.py`, la home ha prima di «Benvenuti» il pulsante
   dell’abete verso i Regali solidali (`PULSANTE_NATALE`): le palline si accendono e luccicano piano per una dozzina di secondi,
   poi si fermano (Dacia voleva il lampeggio continuo, Elias «12 secondi come via di mezzo»), ferme con «riduci il movimento».
-  Un compito di Claude spegne `NATALE` la mattina del 10 gennaio e lo riaccende il 3 novembre. Il biglietto dei Regali solidali
+  Un compito di Claude spegne `NATALE` la mattina del 10 gennaio e lo riaccende il 3 novembre. Titolo e apertura dei Regali
+  solidali valgono sempre tutto l’anno (Elias, 1.1.2027: lì portano gli annunci di tutto l’anno); il testo di Natale di Dacia è
+  una sezione sotto l’apertura, che c’è solo con `NATALE` acceso. `controlla-moduli.js` prova tutte e due le stagioni,
+  comunque stia l’interruttore. Il biglietto dei Regali solidali
   può essere di soli auguri, senza donazione: al posto della frase sul dono il codice QR di `sito/img/qr-progetti.svg`
   (`sorgenti/qr-progetti.py`, verso /progetti/, in oro scuro). Oltre al PDF A5 si scarica «da piegare» (un A4 su un lato,
   piegato in quattro: 10,5 × 14,8 cm, l’interno capovolto sul foglio) e «quattro per foglio», come la pergamena; la cartolina

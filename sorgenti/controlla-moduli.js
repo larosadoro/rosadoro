@@ -91,17 +91,24 @@ const SCELTA = 'rosadoro-cookie';                   // dove sito.js ricorda la s
 
 /* il sito costruito con la misura di Google Analytics accesa (GOOGLE_TAG e MISURA in costruisci.py), in una cartella a parte:
    i controlli della misura girano anche quando nel sito vero la misura è spenta */
-let sitoGoogle = null;
-function conGoogle() {
-  if (sitoGoogle) return sitoGoogle;
-  const cartella = fs.mkdtempSync(path.join(os.tmpdir(), 'rosadoro-google-'));
+const costruiti = {};
+function costruitoCon(nome, interruttori) {
+  if (costruiti[nome]) return costruiti[nome];
+  const cartella = fs.mkdtempSync(path.join(os.tmpdir(), 'rosadoro-' + nome + '-'));
   for (const f of ['costruisci.py', 'testi_pagine.py', 'testi_inglesi.py']) fs.copyFileSync(path.join(RADICE, f), path.join(cartella, f));
   fs.cpSync(SITO, path.join(cartella, 'sito'), { recursive: true, filter: f => !f.endsWith('dediche.json') });
-  execFileSync('python3', ['-c', 'import costruisci as c\nc.GOOGLE_TAG = "' + ID_GOOGLE + '"\nc.MISURA = "3 novembre 2026"\nc.costruisci()'],
-    { cwd: cartella, stdio: 'pipe' });
-  sitoGoogle = path.join(cartella, 'sito');
-  return sitoGoogle;
+  execFileSync('python3', ['-c', ['import costruisci as c', ...interruttori, 'c.costruisci()'].join('\n')], { cwd: cartella, stdio: 'pipe' });
+  costruiti[nome] = path.join(cartella, 'sito');
+  return costruiti[nome];
 }
+const conGoogle = () => costruitoCon('google', ['c.GOOGLE_TAG = "' + ID_GOOGLE + '"', 'c.MISURA = "3 novembre 2026"']);
+
+/* il sito a Natale e il sito del resto dell’anno (NATALE in costruisci.py, che un compito cambia il 10 gennaio e il 3 novembre):
+   i controlli del Natale girano tutto l’anno, e quelli del resto dell’anno anche a Natale. Quando il sito è già in quella
+   stagione si apre quello vero, sennò uno costruito a parte */
+const NATALE_ACCESO = /^NATALE = True\b/m.test(fs.readFileSync(path.join(RADICE, 'costruisci.py'), 'utf8'));
+const aNatale = () => NATALE_ACCESO ? SITO : costruitoCon('natale', ['c.NATALE = True']);
+const fuoriStagione = () => NATALE_ACCESO ? costruitoCon('fuori-stagione', ['c.NATALE = False']) : SITO;
 
 /* i campi di un modulo mandato con FormData (multipart/form-data) */
 function campiDi(richiesta) {
@@ -818,7 +825,7 @@ controllo('la musica: ogni pagina ha il suo pulsante, che parte al tocco, si fer
     ['dona/regali-solidali/index.html', 'audio/o-tannenbaum.mp3', 'Ascolta · O Tannenbaum']
   ];
   for (const [percorso, file, etichetta] of pagine) {
-    const p = await apri(percorso);
+    const p = await apri(percorso, { sito: aNatale() });
     try {
       const b = p.page.locator('.ascolta[data-audio]');
       assert.strictEqual(await b.count(), 1, percorso + ': il pulsante della musica non c’è');
@@ -1353,7 +1360,7 @@ async function dettoDalBiglietto(page) {
 }
 
 controllo('il regalo solidale: il biglietto si prepara nella pagina e si scarica in PDF e in immagine, senza mandare niente a nessuno', async () => {
-  const p = await apri(REGALO);
+  const p = await apri(REGALO, { sito: aNatale() });
   try {
     await p.page.locator(BIGLIETTO).waitFor({ state: 'visible', timeout: 5000 });
     assert.ok(await p.page.locator('#biglietto-senza-js').isHidden(), 'con JavaScript la nota per chi non ce l’ha deve sparire');
@@ -1466,8 +1473,37 @@ controllo('il regalo-donazione: chi vuole scrive la cifra sul biglietto, chi no 
   } finally { await f.chiudi(); }
 });
 
+/* la pagina vale tutto l’anno, perché lì portano gli annunci di tutto l’anno (Elias, 1.1.2027): titolo e primo paragrafo sono gli
+   stessi in ogni stagione e non parlano di Natale; il testo di Natale di Dacia è una sezione, che c’è solo nella sua stagione.
+   Fuori stagione non restano né i biglietti con l’abete né il pulsante di Natale in home */
+controllo('i regali solidali tutto l’anno: titolo e apertura non cambiano con la stagione, e il Natale è una sezione che c’è solo a Natale', async () => {
+  const aperture = [];
+  for (const [stagione, sito] of [['a Natale', aNatale()], ['fuori stagione', fuoriStagione()]]) {
+    const natale = stagione === 'a Natale';
+    const p = await apri(REGALO, { sito });
+    try {
+      await p.page.locator(BIGLIETTO).waitFor({ state: 'visible', timeout: 5000 });
+      const v = await p.page.evaluate(() => ({ titolo: document.querySelector('h1').textContent.trim(), primo: document.querySelector('article.testo p').textContent.trim(),
+        sezioni: [...document.querySelectorAll('article.testo h3')].map(h => h.textContent.trim()), testo: document.querySelector('article.testo').textContent }));
+      assert.strictEqual(v.titolo, 'Regali solidali', stagione + ' il titolo è quello di tutto l’anno');
+      for (const occasione of ['compleanno', 'nascita', 'matrimonio', 'laurea'])
+        assert.ok(v.primo.includes(occasione), stagione + ' l’apertura non nomina «' + occasione + '»: ' + v.primo);
+      assert.ok(!/natale/i.test(v.primo), stagione + ' l’apertura non parla di Natale: ' + v.primo);
+      assert.strictEqual(v.sezioni[0], natale ? 'Regali solidali di Natale' : 'Come si fa', stagione + ' la prima sezione è ' + v.sezioni[0]);
+      assert.strictEqual(v.testo.includes('Giunge l’atmosfera di Natale'), natale, stagione + ' il testo di Natale di Dacia');
+      assert.strictEqual(await p.page.inputValue('#mb-occasione'), natale ? 'natale' : 'compleanno', stagione + ' l’occasione già scelta');
+      assert.strictEqual(await p.page.locator(BIGLIETTO + ' input[name="immagine"][value="abete"]').count(), natale ? 1 : 0, stagione + ' l’abete fra i disegni');
+      assert.deepStrictEqual(p.errori, []);
+      aperture.push(v.primo);
+    } finally { await p.chiudi(); }
+    const casa = await apri(HOME, { sito });
+    try { assert.strictEqual(await casa.page.locator('a.natale').count(), natale ? 1 : 0, stagione + ' il pulsante di Natale in home'); } finally { await casa.chiudi(); }
+  }
+  assert.strictEqual(aperture[0], aperture[1], 'l’apertura è la stessa tutto l’anno');
+});
+
 controllo('il biglietto parla a più persone con il «voi», cambia con l’occasione e senza nomi resta giusto', async () => {
-  const p = await apri(REGALO);
+  const p = await apri(REGALO, { sito: aNatale() });
   try {
     await p.page.locator(BIGLIETTO).waitFor({ state: 'visible', timeout: 5000 });
     let detto = await dettoDalBiglietto(p.page);
@@ -1529,7 +1565,7 @@ controllo('il biglietto in ricordo di una persona: il suo nome, una donazione in
 
 /* i biglietti delle feste (Dacia, 25.11.2026): oltre al Natale, «Buone feste» e «Felice anno nuovo», subito dopo, con l’abete */
 controllo('i biglietti delle feste: Buone feste e Felice anno nuovo, con l’abete del Natale', async () => {
-  const p = await apri(REGALO);
+  const p = await apri(REGALO, { sito: aNatale() });
   try {
     await p.page.locator(BIGLIETTO).waitFor({ state: 'visible', timeout: 5000 });
     const occasioni = await p.page.$$eval('#mb-occasione option', l => l.map(o => o.value));
@@ -1577,7 +1613,7 @@ async function oroNellaTela(page) {
 }
 
 controllo('il biglietto di soli auguri, senza donazione: l’indirizzo del sito e il codice QR dei progetti al posto della frase sul dono', async () => {
-  const p = await apri(REGALO);
+  const p = await apri(REGALO, { sito: aNatale() });
   try {
     await p.page.locator(BIGLIETTO).waitFor({ state: 'visible', timeout: 5000 });
     assert.ok(await p.page.isChecked(BIGLIETTO + ' input[name="tipo"][value="dono"]'), 'il biglietto già scelto è quello della donazione');
@@ -1742,7 +1778,7 @@ const HOME = 'index.html';
 
 controllo('il pulsante di Natale in home: porta ai regali solidali, luccica piano una dozzina di secondi e si ferma da solo, e sul telefono sta nello schermo', async () => {
   for (const schermo of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 1280, height: 800 }]) {
-    const p = await apri(HOME, { schermo });
+    const p = await apri(HOME, { schermo, sito: aNatale() });
     try {
       const pulsante = p.page.locator('a.natale');
       assert.strictEqual(await pulsante.count(), 1, 'in home ci vuole un pulsante di Natale');
@@ -1783,7 +1819,7 @@ controllo('il pulsante di Natale in home: porta ai regali solidali, luccica pian
     } finally { await p.chiudi(); }
   }
   /* chi ha chiesto meno movimento vede l’abete fermo */
-  const p = await apri(HOME);
+  const p = await apri(HOME, { sito: aNatale() });
   try {
     await p.page.emulateMedia({ reducedMotion: 'reduce' });
     await p.page.reload();
@@ -2104,7 +2140,7 @@ controllo('la lente della ricerca sta in alto in ogni pagina, e sul telefono nel
     }
   }
   await browser.close();
-  if (sitoGoogle) fs.rmSync(path.dirname(sitoGoogle), { recursive: true, force: true });
+  for (const sito of Object.values(costruiti)) fs.rmSync(path.dirname(sito), { recursive: true, force: true });
   console.log(falliti ? '%d controlli dei moduli su %d non passano' : 'Moduli nel browser: %d controlli passati su %d',
               falliti || controlli.length, controlli.length);
   process.exitCode = falliti ? 1 : 0;
