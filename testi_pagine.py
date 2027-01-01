@@ -1365,7 +1365,7 @@ TESTI["dona"] = dict(
 # ------------------------------------------------------------ I regali solidali (bozza di Claude del 6.11; la parte di Natale, i passi e
 # «Per ogni occasione» li ha riscritti Dacia il 28.11, con Dickens in oro e la frase del logo in cima a «Per le aziende»: sì di Elias, 28.11)
 # La pagina fissa dentro Dona, che non si spegne mai (Elias, 6.11). Il titolo e il primo paragrafo valgono tutto l’anno, perché qui
-# portano anche gli annunci di tutto l’anno (Elias, 1.1.2027); il testo di Natale di Dacia, intero, è la sezione «Regali solidali di
+# portano anche gli annunci di tutto l’anno (Elias, 1.1.2027; il paragrafo è di Dacia, 1.1.2027); il testo di Natale di Dacia, intero, è la sezione «Regali solidali di
 # Natale» subito sotto, che c’è solo con NATALE in costruisci.py ({se-natale}…{/se-natale}); senza, al suo posto restano le frasi di
 # Dacia che valgono sempre ({senza-natale}…{/senza-natale}). Si dona con lo stesso link di Stripe di «Dona una volta», segnato
 # «sito-regalo» ({stripe-regalo}), oppure con il bonifico; poi il biglietto si prepara nella pagina ({biglietto}): lo disegna il
@@ -1374,7 +1374,7 @@ TESTI["dona/regali-solidali"] = dict(
     sotto="Un regalo che diventa terra coltivata, cura, accompagnamento.",
     musica_natale="tannenbaum",   # da novembre all’Epifania il pulsante «Ascolta · O Tannenbaum» (Dacia, 14.11)
     corpo="""
-<p>Per un compleanno, una nascita, un matrimonio, una laurea o un anniversario puoi regalare una donazione. Doni alla Fondazione La Rosa d’Oro pensando a una persona, prepari qui sotto un biglietto con il suo nome e glielo dai, stampato oppure per email o per messaggio.</p>
+<p>Per un compleanno, una nascita, un matrimonio, una laurea o un anniversario… trasforma un giorno speciale in un gesto d’amore che perdura nel tempo. Fai una donazione alla Fondazione La Rosa d’Oro pensando a chi porti nel cuore, e scrivigli qui sotto un biglietto, da stampare su carta e consegnare oppure da far arrivare a destinazione attraverso un messaggio o un’email. Le parole sono preziose e rendono speciale un momento di vita per chi ami.</p>
 {se-natale}<h3>Regali solidali di Natale</h3>
 <p>Giunge l’atmosfera di Natale. Il fuoco scoppiettante nel camino, il profumo di arancia e cannella, le risate, il brillante cielo d’inverno… anche i cuori più freddi si scaldano e si risveglia in noi il desiderio di donare agli altri.</p>
 <p>È tempo di ascoltare quel richiamo a donare… non correre per negozi a comprare per chi ami qualcosa di materiale, respira, sosta e scrivi.</p>
