@@ -1364,15 +1364,19 @@ TESTI["dona"] = dict(
 
 # ------------------------------------------------------------ I regali solidali (bozza di Claude del 6.11; la parte di Natale, i passi e
 # «Per ogni occasione» li ha riscritti Dacia il 28.11, con Dickens in oro e la frase del logo in cima a «Per le aziende»: sì di Elias, 28.11)
-# La pagina fissa dentro Dona, che non si spegne mai (Elias, 6.11): fuori stagione cambia solo il testo, con NATALE in costruisci.py
-# ({se-natale}…{/se-natale}, {senza-natale}…{/senza-natale}). Si dona con lo stesso link di Stripe di «Dona una volta», segnato
+# La pagina fissa dentro Dona, che non si spegne mai (Elias, 6.11). Il titolo e il primo paragrafo valgono tutto l’anno, perché qui
+# portano anche gli annunci di tutto l’anno (Elias, 1.1.2027; il paragrafo è di Dacia, 1.1.2027); il testo di Natale di Dacia, intero, è la sezione «Regali solidali di
+# Natale» subito sotto, che c’è solo con NATALE in costruisci.py ({se-natale}…{/se-natale}); senza, al suo posto restano le frasi di
+# Dacia che valgono sempre ({senza-natale}…{/senza-natale}). Si dona con lo stesso link di Stripe di «Dona una volta», segnato
 # «sito-regalo» ({stripe-regalo}), oppure con il bonifico; poi il biglietto si prepara nella pagina ({biglietto}): lo disegna il
 # browser, in PDF o in immagine, e niente parte dal sito. I testi del biglietto stanno in BIGLIETTO, qui sotto.
 TESTI["dona/regali-solidali"] = dict(
     sotto="Un regalo che diventa terra coltivata, cura, accompagnamento.",
     musica_natale="tannenbaum",   # da novembre all’Epifania il pulsante «Ascolta · O Tannenbaum» (Dacia, 14.11)
     corpo="""
-{se-natale}<p>Giunge l’atmosfera di Natale. Il fuoco scoppiettante nel camino, il profumo di arancia e cannella, le risate, il brillante cielo d’inverno… anche i cuori più freddi si scaldano e si risveglia in noi il desiderio di donare agli altri.</p>
+<p>Per un compleanno, una nascita, un matrimonio, una laurea o un anniversario… trasforma un giorno speciale in un gesto d’amore che perdura nel tempo. Fai una donazione alla Fondazione La Rosa d’Oro pensando a chi porti nel cuore, e scrivigli qui sotto un biglietto, da stampare su carta e consegnare oppure da far arrivare a destinazione attraverso un messaggio o un’email. Le parole sono preziose e rendono speciale un momento di vita per chi ami.</p>
+{se-natale}<h3>Regali solidali di Natale</h3>
+<p>Giunge l’atmosfera di Natale. Il fuoco scoppiettante nel camino, il profumo di arancia e cannella, le risate, il brillante cielo d’inverno… anche i cuori più freddi si scaldano e si risveglia in noi il desiderio di donare agli altri.</p>
 <p>È tempo di ascoltare quel richiamo a donare… non correre per negozi a comprare per chi ami qualcosa di materiale, respira, sosta e scrivi.</p>
 <p>Qui sotto troverai dei simpatici o eleganti biglietti di Natale personalizzabili e anche la possibilità di un regalo solidale attraverso una donazione che fa bene al mondo.</p>
 <p>Scegli un regalo diverso quest’anno, per credere concretamente in un futuro migliore e migliorare qualcosa vicino a te.</p>
@@ -1384,7 +1388,9 @@ TESTI["dona/regali-solidali"] = dict(
 <p>Fai un <strong>dono solidale</strong> alla Fondazione La Rosa d’Oro pensando a una persona. Prepara qui sotto un biglietto con il suo nome e un pensiero: puoi stamparlo e metterlo sotto l’albero, oppure inviarlo via email o per messaggio.</p>
 <p>Se puoi, ricordati anche di quella zia anziana che vive lontano, a cui non scrivi mai, o di quell’amica che hai perso di vista. Ricevere il biglietto della Fondazione La Rosa d’Oro la farà sorridere.</p>
 <p>E se proprio non sai cosa scrivere? <a class="link" href="{→contatti}">Contattaci</a>: abbiamo anime dalla penna d’oro che possono scrivere per te. Possiamo addirittura scriverti una poesia o una fiaba.</p>
-{/se-natale}{senza-natale}<p>Per un compleanno, una nascita, un matrimonio, una laurea o un anniversario puoi regalare una donazione. Doni alla Fondazione La Rosa d’Oro pensando a una persona, prepari qui sotto un biglietto con il suo nome e glielo dai, stampato oppure per email o per messaggio. Niente pacchi e niente spedizioni: il regalo è ciò che la tua donazione fa crescere. Il regalo di Natale torna a novembre.</p>
+{/se-natale}{senza-natale}<p>Scegli un regalo diverso, per credere concretamente in un futuro migliore e migliorare qualcosa vicino a te. Niente pacchi e niente spedizioni, un dono che scalda il cuore.</p>
+<p><strong>Hai due possibilità: un biglietto di auguri oppure una donazione come regalo solidale.</strong></p>
+<p>Il regalo di Natale torna a novembre.</p>
 {/senza-natale}<h3>Come si fa</h3>
 <ol class="passi">
 <li><strong>Doni</strong> con la carta, tramite PayPal, Apple Pay o Google Pay sulla pagina di Stripe, oppure con un bonifico. Scegli tu la cifra (il nome di chi riceve il regalo lì non serve).</li>
@@ -2167,14 +2173,14 @@ TITOLI.update({
     "eventi-e-formazione/formazione-agricola": "Formazione agricola: biologico, biodinamica, agricoltura sociale",
 })
 
-# i regali solidali (6.11, bozza di Claude): il titolo e la descrizione cambiano con la stagione (NATALE in costruisci.py)
-TITOLI["dona/regali-solidali"] = "{se-natale}Regali solidali di Natale: una donazione in regalo{/se-natale}{senza-natale}Regali solidali: una donazione per ogni occasione{/senza-natale}"
+# i regali solidali (6.11, bozza di Claude): per Google il titolo e la descrizione nominano il Natale solo nella sua stagione (NATALE in
+# costruisci.py), ma sempre accanto alle altre occasioni (Elias, 1.1.2027)
+TITOLI["dona/regali-solidali"] = "{se-natale}Regali solidali di Natale e per ogni occasione{/se-natale}{senza-natale}Regali solidali: una donazione per ogni occasione{/senza-natale}"
 TITOLI["dona/bomboniere-solidali"] = "Bomboniere solidali: la pergamena al posto della bomboniera"
 DESCRIZIONI["dona/bomboniere-solidali"] = ("Al posto delle bomboniere, una donazione alla Fondazione La Rosa d’Oro e una pergamena da stampare a casa per ogni "
     "invitato: per matrimoni, battesimi, comunioni, cresime e lauree.")
-DESCRIZIONI["dona/regali-solidali"] = ("{se-natale}Regala a Natale una donazione alla Fondazione La Rosa d’Oro e prepara il biglietto da stampare o da mandare per email. "
-    "Anche per le aziende, al posto dei regali ai clienti.{/se-natale}{senza-natale}Regala una donazione alla Fondazione La Rosa d’Oro per un compleanno, "
-    "una nascita, un matrimonio, e prepara il biglietto da stampare o da mandare per email.{/senza-natale}")
+DESCRIZIONI["dona/regali-solidali"] = ("Regala una donazione alla Fondazione La Rosa d’Oro {se-natale}a Natale, {/se-natale}per un compleanno, una nascita, un matrimonio "
+    "o una laurea, e prepara il biglietto da stampare o da mandare per email.")
 
 # la ricerca nel sito (Dacia ed Elias, 14.11.2026): cerca nel browser di chi visita, nell’indice che costruisci.py scrive
 # accanto alla pagina (cerca/indice.json); le parole cercate non partono verso nessuno. Fuori dai motori di ricerca

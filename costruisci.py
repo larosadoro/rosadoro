@@ -96,9 +96,10 @@ MISURA = "1 novembre 2026"                # il giorno da cui il sito misura con 
 INFORMATIVA = "14 novembre 2026"          # l’ultima volta che è cambiato il testo dell’informativa senza un interruttore: la sezione «Quando ti
                                           # scriviamo per primi», per le lettere ai partner, è online dal 14.11. Si aggiorna a ogni cambio.
 NATALE = True                             # la stagione del regalo di Natale nella pagina dei regali solidali (dona/regali-solidali), che resta
-                                          # online tutto l’anno (Elias, 6.11.2026). True da novembre all’Epifania: la pagina, il suo titolo per
-                                          # Google e il biglietto parlano di Natale ({se-natale}…{/se-natale}). False il resto dell’anno: la pagina
-                                          # parla degli altri doni per un’occasione e dice che il regalo di Natale torna a novembre ({senza-natale}).
+                                          # online tutto l’anno (Elias, 6.11.2026), con il titolo e l’apertura di tutto l’anno (Elias, 1.1.2027).
+                                          # True da novembre all’Epifania: la pagina ha in più la sezione di Natale ({se-natale}…{/se-natale}), e il
+                                          # titolo per Google e il biglietto parlano anche di Natale. False il resto dell’anno: la sezione non c’è, e
+                                          # la pagina dice che il regalo di Natale torna a novembre ({senza-natale}).
 SENZA_MISURA = ("in-memoria/giardino-dei-ricordi",)   # le pagine dove Google Analytics non parte mai, neppure con il consenso,
                                           # e il banner non compare da sé: il giardino è un luogo di lutto, e resta fuori anche dai motori
 
@@ -264,9 +265,9 @@ SERVIZIO = [
     # Con Google Analytics acceso e il consenso, conta la donazione (sito.js), che altrimenti succede su Stripe e non si vede
     dict(cartella="dona/grazie", voce="Grazie", titolo="Grazie", occhiello="Donazioni", hero="avorio", dove=""),
     # i regali solidali (Elias, 6.11.2026): un altro modo di donare, dentro Dona e fuori dal menu principale; la pagina è fissa
-    # e non si spegne mai, così tiene la sua posizione su Google da un anno all’altro. Fuori stagione cambia il testo (NATALE)
-    # il titolo: da novembre all’Epifania «Regali solidali di Natale» (Dacia, 14.11), il resto dell’anno «Regali solidali»; la voce resta
-    dict(cartella="dona/regali-solidali", voce="Regali solidali", titolo="Regali solidali di Natale" if NATALE else "Regali solidali", occhiello="Donazioni", hero="avorio", dove=""),
+    # e non si spegne mai, così tiene la sua posizione su Google da un anno all’altro. Il titolo vale tutto l’anno (Elias, 1.1.2027);
+    # «Regali solidali di Natale» (Dacia, 14.11) è il titolo della sezione che c’è da novembre all’Epifania (NATALE)
+    dict(cartella="dona/regali-solidali", voce="Regali solidali", titolo="Regali solidali", occhiello="Donazioni", hero="avorio", dove=""),
     dict(cartella="dona/bomboniere-solidali", voce="Bomboniere solidali", titolo="Bomboniere solidali", occhiello="Donazioni", hero="avorio", dove=""),
     dict(cartella="partnership", voce="Partnership", titolo="Partnership", occhiello="La Fondazione", hero="avorio", dove="secondario"),
     dict(cartella="documenti", voce="Documenti", titolo="Documenti", occhiello="La Fondazione", hero="avorio", dove="secondario"),
